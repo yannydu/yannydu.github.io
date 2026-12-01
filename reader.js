@@ -139,13 +139,20 @@
     return ul;
   }
 
+  // The PDF keeps the "As of ..." figures sentence; here the Projects section carries the figures.
+  const stripFigures = (t) => t.replace(/\s+As of [A-Z][a-z]{2}\.? \d{4}:.*$/, "");
   function resumeEntry(e) {
     const head = el("div", "head", el("h3", "", e.role));
     const line = el("p", "where", el("span", "org", e.org));
     if (e.place) line.append(" ", el("span", "muted", "· " + e.place));
     head.append(line);
     const art = el("article", "entry", dateEl(e.dates), head);
-    if (e.bullets && e.bullets.length) art.append(bulletList(e.bullets));
+    if (e.bullets && e.bullets.length)
+      art.append(
+        bulletList(
+          e.bullets.map((b) => (typeof b === "string" ? stripFigures(b) : { ...b, text: stripFigures(b.text) }))
+        )
+      );
     return art;
   }
 
@@ -175,7 +182,7 @@
   function projectEntry(p) {
     const status = el("p", "date", el("strong", p.status === "live" ? "ok" : "", p.status));
     const head = el("div", "head");
-    const title = p.name.toLowerCase() + "(7)";
+    const title = p.name.toLowerCase() + (p.page ? "(7)" : "");
     const h3 = el("h3");
     if (p.page) h3.append(link(new URL(p.page, ROOT).href, title));
     else h3.textContent = title;
@@ -314,15 +321,16 @@
   function buildSections(r, recent) {
     const out = [];
     out.push(section("synopsis", "Synopsis", el("p", "", markup(r.summary))));
-    if (recent.length) out.push(section("recent", "Recent changes", ...recent.map(recentEntry)));
     out.push(section("experience", "Experience", ...r.experience.map(resumeEntry)));
     const projs = typeof content !== "undefined" && content.projects ? content.projects : [];
     if (projs.length) out.push(section("projects", "Projects", ...projs.map(projectEntry)));
+    if (recent.length) out.push(section("recent", "Recently shipped", ...recent.map(recentEntry)));
     const dl = el("dl");
     r.skills.forEach((s) => {
       dl.append(el("dt", "", s.label), el("dd", "", s.items));
     });
     out.push(section("skills", "Skills", dl));
+    out.push(section("education", "Education", ...r.education.map(resumeEntry)));
     const comm = typeof content !== "undefined" && content.community ? content.community : [];
     if (comm.length)
       out.push(
@@ -340,7 +348,6 @@
           })
         )
       );
-    out.push(section("education", "Education", ...r.education.map(resumeEntry)));
     return out;
   }
 
@@ -657,6 +664,12 @@
       if (!sidebar.hidden) secBtn.dataset.opened = "1";
       else delete secBtn.dataset.opened;
       secBtn.setAttribute("aria-expanded", String(!sidebar.hidden));
+      if (!sidebar.hidden && mq.matches) {
+        const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        sidebar.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+        const first = sidebar.querySelector("a");
+        if (first) first.focus({ preventScroll: true });
+      }
     });
     sidebar.addEventListener("click", (e) => {
       if (mq.matches && e.target.closest("nav a")) {
@@ -734,6 +747,9 @@
     }
     dl.append(el("div", "", el("dt", "", kbd(e.k)), dd));
   });
+  dl.append(
+    el("div", "", el("dt", "", kbd(":")), el("dd", "", "commands: help, top, end, q, shell, theme, open"))
+  );
   dl.append(el("div", "", el("dt", "", kbd("Esc")), el("dd", "", "close the command line or clear the search")));
   const closeBtn = el("button", "help-close", "close");
   closeBtn.type = "button";
@@ -876,9 +892,23 @@
       } catch (_) {}
       const t = document.getElementById(id);
       if (t) {
-        t.scrollIntoView();
+        // Jump without animation, then once more when the web fonts have
+        // loaded: text above the target reflows shorter and would otherwise
+        // leave the heading above the viewport. Skipped once the reader scrolls.
+        const jump = () => t.scrollIntoView({ behavior: "instant", block: "start" });
+        jump();
         const i = targets.indexOf(t);
         if (i >= 0) pinTo(i);
+        let moved = false;
+        ["wheel", "touchmove", "keydown"].forEach((ev) =>
+          addEventListener(ev, () => (moved = true), { once: true, passive: true })
+        );
+        if (document.fonts && document.fonts.ready)
+          document.fonts.ready.then(() => {
+            if (moved) return;
+            jump();
+            if (i >= 0) pinTo(i);
+          });
       }
     }
     queue();

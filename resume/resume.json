@@ -43,7 +43,7 @@
       "place": "Burnaby, BC",
       "dates": "Jun. 2021 – Present",
       "bullets": [
-        "Built *hello-wattson* as a notes site for instructors to teach from and students to keep working after events; it now serves 22 programs with built-in code editors, so students never leave the site.",
+        "Built *hello-wattson* as a notes site for instructors to teach from and students to keep working after events; it now has built-in code editors, so students never leave the site. As of Nov. 2026: 7 current programs, 16 past programs archived, and 2 weekly clubs.",
         "Prototyped *campkit* as a Typst template to replace the unwieldy Word docs our curriculum lived in; now the single source of truth for supplies and the central place for all our events. As of Nov. 2026: 405 activities and lessons, 41 programs, six writers.",
         "Grew *spark-gallery* from a showcase for campers' web-dev projects into a shared archive for tech, science, and engineering camps. As of Nov. 2026: 47 camps, 471 campers, and 497 projects published.",
         "Trained and managed a team of 5 tech instructors across 26 coding and technology camps for grades 2-12 in summer 2026; authored SPARK, the program's activity-design framework."

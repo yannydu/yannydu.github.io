@@ -225,7 +225,7 @@ const commands = {
       .map((p) => {
         const liveLine = p.link
           ? `  live: <a href="${escapeHtml(p.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.link)}</a>`
-          : `  live: internal, behind SSO`;
+          : `  live: internal, staff sign-in only`;
         return (
           `<h3>${escapeHtml(p.name)}</h3>` +
           `${escapeHtml(p.description)}\n` +

@@ -6,13 +6,13 @@
 // names an impact.json key that reader.js appends as a live figure.
 
 const content = {
-  about: `Hey, I'm Danny. I build and run the content and software behind SFU's Science AL!VE.
+  about: `Hey, I'm Danny. I build the internal tools behind SFU Science Alive, the K-12 STEM outreach program of SFU's Faculty of Applied Sciences, and I lead its school programs.
 
-What began as "someone should automate this" has evolved into a small platform: a publishing pipeline for projects campers build, a curriculum system that replaced our Word-document workflow (where activities were scattered across dozens of OneDrive folders with no way to distinguish drafts from actual teaching materials, and supply counts were manually tallied after writing), and the lesson site students follow in class. Students can now write and run code in the browser through Wattson's Playground (our fork of LiveCodes) and compile Arduino sketches without installing anything. Most of this runs on Cloudflare Workers. Because the users are children, a significant portion of the engineering focuses on privacy: keeping real names out of repositories, databases, and backups by design.
+Three small fixes grew into tools the whole program uses. A notes site became the lesson site students follow in class, a Typst template became the platform our writers plan camps in, and a web-dev showcase became the gallery where each camp week is published. Because the users are children, privacy shapes most decisions: real names stay off the cloud by design.
 
-Much of this was built with Claude Code; the architecture, privacy model, and operations are my decisions.
+I work mainly in Claude Code. I frame the problem and make the architecture and privacy decisions; it writes the code.
 
-Type 'help' to look around.`,
+Type 'projects' to see the work, or 'help' to look around.`,
 
   projects: [
     {
@@ -39,7 +39,8 @@ Type 'help' to look around.`,
       name: "hello-wattson",
       description:
         "School laptops can't install coding tools, and a site that stores student data brings privacy paperwork before a teacher can use it. Teachers unlock lessons with a class code, students write and run code in the browser (Arduino sketches included), and the site stores nothing about classroom students.",
-      facts: "22 programs · 2 weekly clubs · hellowattson.ca",
+      facts: "7 current programs · 16 archived · 2 weekly clubs",
+      asOf: "2026-11-23",
       impact: "lessons_served",
       link: "https://hellowattson.ca",
       page: "projects/hello-wattson.html",
@@ -49,7 +50,7 @@ Type 'help' to look around.`,
       name: "wattsons-playground",
       description:
         "Students needed to run Python, turtle graphics, and web code from a lesson link with nothing to install. This is our fork of LiveCodes, an open-source in-browser playground, with autosave for activity work, turtle autocomplete, and error underlining added.",
-      facts: "play.hellowattson.ca · linked from Pixel Club",
+      facts: "linked from Pixel Club lessons",
       link: "https://play.hellowattson.ca",
       page: null,
       status: "live",

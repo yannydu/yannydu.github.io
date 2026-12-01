@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page not found · Danny Yu</title>
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- GitHub Pages serves this file at whatever address was missing, so
+         every path here is absolute. -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..800&family=JetBrains+Mono:wght@400;500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/readability.css" />
+    <link rel="stylesheet" href="/project.css" />
+    <script src="/themes.js"></script>
+    <script>
+      try {
+        var s = localStorage.getItem("theme");
+        if (s && (s === "auto" || themes[s])) applyTheme(s);
+        if (localStorage.getItem("crt"))
+          document.documentElement.classList.add("crt");
+      } catch (e) {}
+      document.documentElement.classList.add("js");
+    </script>
+  </head>
+  <body data-page="not-found">
+    <a class="skip" href="#content">Skip to content</a>
+    <header>
+      <div class="man-head">
+        <span>DANNY-YU(1)</span>
+        <span class="man-mid">Portfolio Manual</span>
+        <span aria-hidden="true">DANNY-YU(1)</span>
+      </div>
+      <nav aria-label="Site">
+        <a href="/">Resume</a>
+        <a href="/#projects">Projects</a>
+        <a href="/shell.html">shell</a>
+      </nav>
+    </header>
+    <div class="layout">
+      <aside class="sidebar" id="sidebar" aria-label="Contents"></aside>
+      <main id="content">
+        <div class="page-head">
+          <h1>Page not found</h1>
+          <p class="lede">
+            No manual entry for <code id="missing">this address</code>.
+          </p>
+        </div>
+        <section>
+          <h2 id="try-instead" tabindex="-1">Try instead</h2>
+          <ul role="list">
+            <li><a href="/">Resume</a>: who I am and what I work on</li>
+            <li>
+              <a href="/projects/spark-gallery.html">spark-gallery(7)</a>:
+              camp projects published as a weekly magazine
+            </li>
+            <li>
+              <a href="/projects/campkit.html">campkit(7)</a>: the curriculum
+              platform our writers plan camps in
+            </li>
+            <li>
+              <a href="/projects/hello-wattson.html">hello-wattson(7)</a>: the
+              lesson site students follow in class
+            </li>
+            <li>
+              <a href="/resume/Danny_Yu_Resume.pdf" download>resume.pdf&nbsp;↓</a>
+            </li>
+          </ul>
+        </section>
+      </main>
+    </div>
+    <script>
+      // textContent only: the address is visitor-controlled.
+      document.getElementById("missing").textContent = location.pathname;
+    </script>
+    <script src="/content.js"></script>
+    <script src="/reader.js"></script>
+  </body>
+</html>

@@ -734,3 +734,33 @@ html.crt main {
     animation: none;
   }
 }
+
+/* ---------- contact line (phones, where the sidebar is folded) ---------- */
+.contact-line { display: none; }
+@media (max-width: 800px) {
+  .contact-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    margin: 0.25rem 0 0;
+  }
+  .contact-line a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 0.25rem 0;
+  }
+}
+
+/* ---------- print ---------- */
+@media print {
+  header, .sidebar, .statusbar, .skip, .sb-cmdform { display: none !important; }
+  .layout { display: block; }
+  main, #content { width: 100%; max-width: none; margin: 0; padding: 0; }
+  /* a chosen theme sets these inline, so paper needs !important to win */
+  :root { --bg: #fff !important; --bgAlt: #fff !important; --fg: #000 !important; --muted: #333 !important; --accent: #000 !important; --red: #000 !important; --orange: #000 !important; --yellow: #000 !important; --green: #000 !important; --blue: #000 !important; --purple: #000 !important; }
+  html, body { background: #fff; color: #000; }
+  a, a:visited { color: #000; text-decoration: underline; }
+  article.entry, figure { break-inside: avoid; }
+  h2 { break-after: avoid; }
+}

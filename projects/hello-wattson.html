@@ -3,8 +3,15 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Hello Wattson - deep dive - Danny Yu</title>
+<title>Hello Wattson · Danny Yu</title>
 <meta name="description" content="The curriculum site students follow in class, with a gate that protects teacher material, no accounts for classroom students, and club logins on the way." />
+<link rel="canonical" href="https://yannydu.github.io/projects/hello-wattson.html" />
+<meta property="og:title" content="Hello Wattson · Danny Yu" />
+<meta property="og:description" content="The curriculum site students follow in class, with a gate that protects teacher material, no accounts for classroom students, and club logins on the way." />
+<meta property="og:url" content="https://yannydu.github.io/projects/hello-wattson.html" />
+<meta property="og:image" content="https://yannydu.github.io/profile.jpg" />
+<meta property="og:type" content="article" />
+<meta name="twitter:card" content="summary" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -26,7 +33,7 @@
 </div>
 <nav aria-label="Site">
 <a href="../">Resume</a>
-<a href="spark-gallery.html" aria-current="true">Projects</a>
+<a href="../#projects" aria-current="true">Projects</a>
 <a href="../shell.html">shell</a>
 </nav>
 </header>
@@ -41,8 +48,19 @@
 <p class="side-meta">status <strong class="ok">live</strong><br><a href="https://hellowattson.ca" target="_blank" rel="noopener noreferrer">hellowattson.ca&nbsp;↗<span class="sr-only"> (opens in new tab)</span></a><span id="updated"></span></p>
 </aside>
 <main id="content">
-<div class="page-head"><h1>Hello Wattson</h1><p class="lede">Lessons and coding tools for classrooms, opened by an access code in class, with logins coming for our own clubs.</p>
-<p class="built">How it was built: I frame the problem and make the architecture and privacy decisions; Claude Code writes much of the code.</p></div>
+<div class="page-head"><h1>Hello Wattson</h1><p class="lede">Lessons and coding tools for classrooms, opened by an access code in class, with logins coming for our own clubs.</p><p class="live"><a class="url" href="https://hellowattson.ca" target="_blank" rel="noopener noreferrer">hellowattson.ca&nbsp;↗<span class="sr-only"> (opens in new tab)</span></a></p>
+<p class="built">How it was built: I frame the problem and make the architecture and privacy decisions; Claude Code writes the code.</p></div>
+
+<section>
+<h2 id="what-it-is" tabindex="-1">What it is</h2>
+<p>Hello Wattson is where we publish our teaching material: Arduino, web development, Python and AI lessons, plus the coding tools students use beside them. Seven programs are on the site now; 16 past ones, the LEGO SPIKE camps among them, were archived in October 2026. A teacher anywhere can browse the public catalogue, then unlock the lessons with an access code they hand to the class. For classroom students the site stores nothing: no accounts, no names, and no saved work on our side. Our own clubs are moving to logins, so we control who gets into each club and members can save their work and take it home. Over 2026 it went from a static notes site, to coding tools in the browser, to a picture-book format with our mascots.</p>
+</section>
+
+<section>
+<h2 id="numbers" tabindex="-1">Numbers</h2>
+<ul class="tally" role="list"><li><strong class="n">7</strong> current programs</li><li><strong class="n">16</strong> past programs archived</li><li><strong class="n">12</strong> club sessions run</li><li data-impact="lessons_served" hidden></li></ul>
+<p class="muted">Program counts as of <time datetime="2026-11-23">Nov 23, 2026</time>. The 12 sessions are the fall Pixel Club and Gadget Club, six Saturdays each, ending <time datetime="2026-11-28">Nov 28, 2026</time>.</p>
+</section>
 
 <section>
 <h2 id="milestones" tabindex="-1">Milestones</h2>
@@ -55,8 +73,32 @@
 </section>
 
 <section>
-<h2 id="what-it-is" tabindex="-1">What it is</h2>
-<p>Hello Wattson is where we publish our teaching material: 22 programs of Arduino, web development, LEGO SPIKE and Python lessons, plus the coding tools students use beside them. A teacher anywhere can browse the public catalogue, then unlock the lessons with an access code they hand to the class. For classroom students the site stores nothing: no accounts, no names, and no saved work on our side. Our own clubs are moving to logins, so we control who gets into each club and members can save their work and take it home. Over 2026 it went from a static notes site, to coding tools in the browser, to a picture-book format with our mascots.</p>
+<h2 id="constraints" tabindex="-1">Constraints</h2>
+<p>A classroom is thirty devices sharing one school IP address, often on slow wifi, with no time to install anything. Classroom students cannot have accounts. Program pages label themselves upcoming, running, or finished, and those labels have to be right on a morning when nobody has touched the site in weeks.</p>
+<p>The no-accounts rule for classrooms is also what lets the site reach outside our own rooms. BC public schools work under FIPPA, the provincial privacy law, and a tool that stores student personal information brings privacy-impact paperwork before a teacher can use it. A site that stores nothing about students gives a district privacy officer one page to read instead of a review. Accounts would give us saved progress and a class view for teachers. They would also make us the keeper of a directory of children. In a classroom the unit of access is a code, and the student stays anonymous to us. Our own clubs are where we take on accounts, because there a login controls who gets into each club and lets members take their work home.</p>
+</section>
+
+<section>
+<h2 id="architecture" tabindex="-1">Architecture</h2>
+<figure class="flow">
+<ol role="list">
+<li style="--r:1;--c:2" data-to="down"><strong>classroom device</strong><span>a student opens a lesson</span></li>
+<li class="quiet" style="--r:1;--c:3"><strong>play.hellowattson.ca</strong><span>playground on its own Worker; no gate, code runs in the browser</span></li>
+<li class="quiet" style="--r:2;--c:1" data-to="right"><strong>KV codes</strong><span>modules, label, optional expiry</span></li>
+<li style="--r:2;--c:2" data-to="fork"><strong>gate Worker</strong><span>runs before any file; checks the code, signs a session cookie</span></li>
+<li style="--r:3;--c:1"><strong>lesson pages</strong><span>Astro 6 + MDX, built to static files</span></li>
+<li style="--r:3;--c:3" data-to="down"><strong>compile Durable Object</strong><span>needs a session; queues a class&rsquo;s sketches</span></li>
+<li style="--r:4;--c:1" data-to="up"><strong>weekly rebuild</strong><span>Saturday 06:00 UTC, updates program status and opens club sessions</span></li>
+<li class="quiet" style="--r:4;--c:3"><strong>compile container</strong><span>arduino-cli, internet off, four compiles at once since Nov 12, 2026 (one before)</span></li>
+</ol>
+<figcaption>Figure 1. A classroom device hits the gate Worker first, which checks the code against KV. A correct code gets the static lesson pages; a wrong one gets the code entry page, and only those failures count toward the rate limit. Arduino compiles pass through a Durable Object to a single container. The playground lives on its own origin. A weekly rebuild, plus a manual deploy when a program starts midweek, keeps program status current.</figcaption>
+</figure>
+<p>The Worker runs ahead of the files it serves, so a gated lesson is never handed out and then hidden. A build served without the Worker would give everything away, which is why every deploy goes through it. The rate limit counts only failed code attempts, so one student mistyping cannot lock out the classmates sharing that school IP address. The playground is a separate Worker with no gate and no secrets, and a first-party subdomain is less likely to be blocked by a school content filter than a third-party domain. Stack: Astro on Cloudflare Workers, hand-written CSS, no client-side framework.</p>
+</section>
+
+<section>
+<h2 id="whats-next" tabindex="-1">What&rsquo;s next (planned)</h2>
+<p>Club logins come first: club members sign in to save a session&rsquo;s work to our gallery and load it again at home. They work on staging and launch after a privacy review. The rest is not built yet. In order: a teacher layer, with a &ldquo;For teachers&rdquo; section per module, teacher downloads scoped to the module a code unlocks, and free preview lessons; self-check quizzes that grade in the browser and store nothing; JupyterLite notebooks for Python; and simulator embeds for the hardware modules.</p>
 </section>
 
 <section>
@@ -127,47 +169,7 @@
 <div class="shots"><figure class="shot"><div class="shot-frame"><div class="shot-bar" aria-hidden="true">notes site, March 2026</div><div class="shot-img"><a href="img/hw-log-03-09.webp"><img src="img/hw-log-03-09.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="The early notes site: an Intro to the Web page with a diagram of clients, the Internet and a server"></a></div></div><figcaption>Where it began: a static page of notes.</figcaption></figure></div>
 </article>
 </section>
-
-
-<section>
-<h2 id="whats-next" tabindex="-1">What&rsquo;s next (planned)</h2>
-<p>Club logins come first: club members sign in to save a session&rsquo;s work to our gallery and load it again at home. They work on staging and launch after a privacy review. The rest is not built yet. In order: a teacher layer, with a &ldquo;For teachers&rdquo; section per module, teacher downloads scoped to the module a code unlocks, and free preview lessons; self-check quizzes that grade in the browser and store nothing; JupyterLite notebooks for Python; and simulator embeds for the hardware modules.</p>
-</section>
-
-<section>
-<h2 id="constraints" tabindex="-1">Constraints</h2>
-<p>A classroom is thirty devices sharing one school IP address, often on slow wifi, with no time to install anything. Classroom students cannot have accounts. Program pages label themselves upcoming, running, or finished, and those labels have to be right on a morning when nobody has touched the site in weeks.</p>
-<p>The no-accounts rule for classrooms is also what lets the site reach outside our own rooms. BC public schools work under FIPPA, the provincial privacy law, and a tool that stores student personal information brings privacy-impact paperwork before a teacher can use it. A site that stores nothing about students gives a district privacy officer one page to read instead of a review. Accounts would give us saved progress and a class view for teachers. They would also make us the keeper of a directory of children. In a classroom the unit of access is a code, and the student stays anonymous to us. Our own clubs are where we take on accounts, because there a login controls who gets into each club and lets members take their work home.</p>
-</section>
-
-<section>
-<h2 id="architecture" tabindex="-1">Architecture</h2>
-<figure class="flow">
-<ol role="list">
-<li style="--r:1;--c:2" data-to="down"><strong>classroom device</strong><span>a student opens a lesson</span></li>
-<li class="quiet" style="--r:1;--c:3"><strong>play.hellowattson.ca</strong><span>playground on its own Worker; no gate, code runs in the browser</span></li>
-<li class="quiet" style="--r:2;--c:1" data-to="right"><strong>KV codes</strong><span>modules, label, optional expiry</span></li>
-<li style="--r:2;--c:2" data-to="fork"><strong>gate Worker</strong><span>runs before any file; checks the code, signs a session cookie</span></li>
-<li style="--r:3;--c:1"><strong>lesson pages</strong><span>Astro 6 + MDX, built to static files</span></li>
-<li style="--r:3;--c:3" data-to="down"><strong>compile Durable Object</strong><span>needs a session; queues a class&rsquo;s sketches</span></li>
-<li style="--r:4;--c:1" data-to="up"><strong>weekly rebuild</strong><span>Saturday 06:00 UTC, updates program status and opens club sessions</span></li>
-<li class="quiet" style="--r:4;--c:3"><strong>compile container</strong><span>arduino-cli, internet off, four compiles at once since Nov 12, 2026 (one before)</span></li>
-</ol>
-<figcaption>Figure 1. A classroom device hits the gate Worker first, which checks the code against KV. A correct code gets the static lesson pages; a wrong one gets the code entry page, and only those failures count toward the rate limit. Arduino compiles pass through a Durable Object to a single container. The playground lives on its own origin. A weekly rebuild, plus a manual deploy when a program starts midweek, keeps program status current.</figcaption>
-</figure>
-<p>The Worker runs ahead of the files it serves, so a gated lesson is never handed out and then hidden. A build served without the Worker would give everything away, which is why every deploy goes through it. The rate limit counts only failed code attempts, so one student mistyping cannot lock out the classmates sharing that school IP address. The playground is a separate Worker with no gate and no secrets, and a first-party subdomain is less likely to be blocked by a school content filter than a third-party domain. Stack: Astro on Cloudflare Workers, hand-written CSS, no client-side framework.</p>
-</section>
-
-<section>
-<h2 id="numbers" tabindex="-1">Numbers</h2>
-<ul class="tally" role="list"><li><strong class="n">22</strong> programs</li><li><strong class="n">12</strong> club sessions</li><li data-impact="lessons_served" hidden></li></ul>
-</section>
-
-<section>
-<h2 id="live" tabindex="-1">Live</h2>
-<p><a class="url" href="https://hellowattson.ca" target="_blank" rel="noopener noreferrer">https://hellowattson.ca</a></p>
-</section>
-</main>
+      </main>
 </div>
 <script src="../content.js"></script>
 <script src="../reader.js"></script>

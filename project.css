@@ -73,3 +73,6 @@ main .log{scroll-margin-top:calc(var(--header-h,0px) + 1rem)}
 main .log dl{margin:0 0 1rem}
 main .log dd{margin:.125rem 0 .75rem}
 main .log dd:last-child{margin-bottom:0}
+
+/* live link or access note under the lede */
+main .live{margin:.875rem 0 0}

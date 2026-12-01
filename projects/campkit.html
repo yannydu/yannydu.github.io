@@ -3,11 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Campkit - deep dive - Danny Yu</title>
+    <title>Campkit · Danny Yu</title>
     <meta
       name="description"
       content="An internal platform where camp curriculum is written once, assembled into camps, and turned into shopping lists and print packets."
     />
+    <link rel="canonical" href="https://yannydu.github.io/projects/campkit.html" />
+    <meta property="og:title" content="Campkit · Danny Yu" />
+    <meta property="og:description" content="An internal platform where camp curriculum is written once, assembled into camps, and turned into shopping lists and print packets." />
+    <meta property="og:url" content="https://yannydu.github.io/projects/campkit.html" />
+    <meta property="og:image" content="https://yannydu.github.io/profile.jpg" />
+    <meta property="og:type" content="article" />
+    <meta name="twitter:card" content="summary" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -40,7 +47,7 @@
       </div>
       <nav aria-label="Site">
         <a href="../">Resume</a>
-        <a href="spark-gallery.html" aria-current="true">Projects</a>
+        <a href="../#projects" aria-current="true">Projects</a>
         <a href="../shell.html">shell</a>
       </nav>
     </header>
@@ -57,7 +64,18 @@
         <p class="side-meta">status <strong>internal</strong><br />behind Cloudflare Access, no public link<span id="updated"></span></p>
       </aside>
       <main id="content">
-<div class="page-head"><h1>Campkit</h1><p class="lede">The internal platform where our camp curriculum is written, assembled, and costed.</p><p class="built">How it was built: I frame the problem and make the architecture and privacy decisions; Claude Code writes much of the code.</p></div>
+<div class="page-head"><h1>Campkit</h1><p class="lede">The internal platform where our camp curriculum is written, assembled, and costed.</p><p class="live">Internal tool: staff sign in through Cloudflare Access, so there is no public link.</p><p class="built">How it was built: I frame the problem and make the architecture and privacy decisions; Claude Code writes the code.</p></div>
+
+<section>
+<h2 id="what-it-is" tabindex="-1">What it is</h2>
+<p>Campkit is where our camp curriculum is written, assembled into camps, and prepared for class. Writers author an activity once and arrange published activities into days; the site produces the reading view, the print packet, and a shopping list costed from the student count. It replaced one large Word document per camp, with draft copies spread across OneDrive and supply names typed by hand: white paper, printer paper, paper. The activity templates follow SPARK, a standard structure I created so quality stays consistent between writers.</p>
+</section>
+
+<section>
+<h2 id="numbers" tabindex="-1">Numbers</h2>
+<ul class="tally" role="list"><li><strong class="n">405</strong> published activities and lessons</li><li><strong class="n">41</strong> programs (camps, workshops, clubs, events)</li><li><strong class="n">6</strong> writers</li></ul>
+<p class="muted">Counts as of <time datetime="2026-11-02">Nov 2, 2026</time>.</p>
+</section>
 
 <section><h2 id="milestones" tabindex="-1">Milestones</h2><ul class="milestones" role="list">
 <li><a href="#log-2026-11-06"><time datetime="2026-11-06">Nov 6, 2026</time></a> <span><strong>Problem:</strong> no one place to see what is happening when. <strong>Fix:</strong> events group programs; runs hold the dates, room and instructors. <strong>Result:</strong> an events calendar with a campus filter and search, and each run marked Ready or Not ready.</span></li>
@@ -68,8 +86,41 @@
 </ul></section>
 
 <section>
-<h2 id="what-it-is" tabindex="-1">What it is</h2>
-<p>Campkit is where our camp curriculum is written, assembled into camps, and prepared for class. Writers author an activity once and arrange published activities into days; the site produces the reading view, the print packet, and a shopping list costed from the student count. It replaced one large Word document per camp, with draft copies spread across OneDrive and supply names typed by hand: white paper, printer paper, paper. The activity templates follow SPARK, a standard structure I created so quality stays consistent between writers.</p>
+<h2 id="constraints" tabindex="-1">Constraints</h2>
+<p>Designed for about ten writers and twenty instructors (design capacity; six writers use it so far), with no budget and no appetite for another password. Past camps have to stay as they ran, even after their activities are edited for next year.</p>
+</section>
+
+<section>
+<h2 id="architecture" tabindex="-1">Architecture</h2>
+<figure class="flow">
+<ol role="list">
+<li style="--r:1;--c:2" data-to="down"><strong>staff browser</strong><span>Cloudflare Access, one-time PIN by email</span></li>
+<li style="--r:2;--c:2" data-to="fork"><strong>Hono app on Workers</strong><span>server-rendered HTML + HTMX</span></li>
+<li style="--r:3;--c:1" data-to="down"><strong>D1 database</strong><span>Drizzle</span></li>
+<li style="--r:3;--c:3"><strong>R2 storage</strong><span>images, files</span></li>
+<li style="--r:4;--c:1" data-to="right"><strong>activity draft</strong><span>lives in D1</span></li>
+<li style="--r:4;--c:2" data-to="down"><strong>frozen revision</strong><span>made on publish</span></li>
+<li class="step" style="--r:5;--c:2"><strong>a camp pins a revision</strong><span>not a draft</span></li>
+</ol>
+<figcaption>Figure 1. Staff sign in through Cloudflare Access and reach a Hono app on Workers, which reads and writes a D1 database and R2 storage. Publishing turns an activity draft into a frozen revision, and a camp pins that revision rather than the draft.</figcaption>
+</figure>
+<p>Platform-specific calls sit behind a single module, so a later move to university servers rewrites that module, not the app.</p>
+</section>
+
+<section>
+<h2 id="decisions-i-made" tabindex="-1">Decisions I made</h2>
+<ul role="list">
+<li>Publishing freezes a copy of the activity, and camps point at that copy, so an edit never rewrites a camp that already ran.</li>
+<li>Materials come from one catalogue with alias matching and a single unit per item, so &ldquo;rubber band&rdquo; and &ldquo;elastic band&rdquo; cannot drift apart. Free-text supply names are impossible to type.</li>
+<li>Staff sign in through Cloudflare Access with a one-time PIN sent to their email, and the app never sees a password. Roles are granted by invite, never on first arrival.</li>
+<li>Every change passes typecheck, lint and the Vitest test suite before it merges. Since Oct 11 those checks run on my laptop instead of GitHub Actions, because our free plan&rsquo;s 2,000 monthly minutes were running out.</li>
+</ul>
+<p>One habit came from a mistake next door. A strategy PDF reached a funder four hours behind its Markdown source and still had a grade band we had already changed. A pre-commit hook now blocks a source change committed without its regenerated render.</p>
+</section>
+
+<section>
+<h2 id="what-i-decided-not-to-build" tabindex="-1">What I decided not to build</h2>
+<p>A family portal beside registration, with saved child profiles and parent logins. I shelved it in writing: it would have turned a seasonal sign-up into a year-round store of children&rsquo;s personal information, with its own login and a retention policy someone must enforce. The program uses a stock self-hosted ticketing tool instead.</p>
 </section>
 
 <section>
@@ -123,58 +174,9 @@
 
 <article class="log" id="log-2026-07-01">
 <h3><time datetime="2026-07-01">Jul 1, 2026</time>: the first app, in a day</h3>
-<dl><dt>Problem</dt><dd>Word fought me on our tech curriculum: no code blocks, no repeatable template.</dd><dt>Tried</dt><dd>I moved it to Typst, a typesetting language, compiling 355 files in CI (continuous integration) on every push, with a small web editor so staff never touched git. The science writers stayed on Word, and summer camps showed the supply-list mess.</dd><dt>Changed</dt><dd>The first Campkit went up in one day, with Claude Code writing much of the code: authoring, a camp builder, supplies, the print packet and a costed shopping list.</dd></dl>
+<dl><dt>Problem</dt><dd>Word fought me on our tech curriculum: no code blocks, no repeatable template.</dd><dt>Tried</dt><dd>I moved it to Typst, a typesetting language, compiling 355 files in CI (continuous integration) on every push, with a small web editor so staff never touched git. The science writers stayed on Word, and summer camps showed the supply-list mess.</dd><dt>Changed</dt><dd>The first Campkit went up in one day, with Claude Code writing the code: authoring, a camp builder, supplies, the print packet and a costed shopping list.</dd></dl>
 <div class="shots"><figure class="shot"><div class="shot-frame"><div class="shot-bar" aria-hidden="true">campkit (staff only)</div><div class="shot-img"><a href="img/ck-log-07-01.webp"><img src="img/ck-log-07-01.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="The first version, then called Spark Writer: a plain camp page with a Day 1 activity table"></a></div></div><figcaption>The first camp page.</figcaption></figure></div>
 </article>
-</section>
-
-<section>
-<h2 id="constraints" tabindex="-1">Constraints</h2>
-<p>Designed for about ten writers and twenty instructors (design capacity; six writers use it so far), with no budget and no appetite for another password. Past camps have to stay as they ran, even after their activities are edited for next year.</p>
-</section>
-
-<section>
-<h2 id="architecture" tabindex="-1">Architecture</h2>
-<figure class="flow">
-<ol role="list">
-<li style="--r:1;--c:2" data-to="down"><strong>staff browser</strong><span>Cloudflare Access, one-time PIN by email</span></li>
-<li style="--r:2;--c:2" data-to="fork"><strong>Hono app on Workers</strong><span>server-rendered HTML + HTMX</span></li>
-<li style="--r:3;--c:1" data-to="down"><strong>D1 database</strong><span>Drizzle</span></li>
-<li style="--r:3;--c:3"><strong>R2 storage</strong><span>images, files</span></li>
-<li style="--r:4;--c:1" data-to="right"><strong>activity draft</strong><span>lives in D1</span></li>
-<li style="--r:4;--c:2" data-to="down"><strong>frozen revision</strong><span>made on publish</span></li>
-<li class="step" style="--r:5;--c:2"><strong>a camp pins a revision</strong><span>not a draft</span></li>
-</ol>
-<figcaption>Figure 1. Staff sign in through Cloudflare Access and reach a Hono app on Workers, which reads and writes a D1 database and R2 storage. Publishing turns an activity draft into a frozen revision, and a camp pins that revision rather than the draft.</figcaption>
-</figure>
-<p>Platform-specific calls sit behind a single module, so a later move to university servers rewrites that module, not the app.</p>
-</section>
-
-<section>
-<h2 id="decisions-i-made" tabindex="-1">Decisions I made</h2>
-<ul role="list">
-<li>Publishing freezes a copy of the activity, and camps point at that copy, so an edit never rewrites a camp that already ran.</li>
-<li>Materials come from one catalogue with alias matching and a single unit per item, so &ldquo;rubber band&rdquo; and &ldquo;elastic band&rdquo; cannot drift apart. Free-text supply names are impossible to type.</li>
-<li>Staff sign in through Cloudflare Access with a one-time PIN sent to their email, and the app never sees a password. Roles are granted by invite, never on first arrival.</li>
-<li>Every change passes typecheck, lint and a 62-file Vitest suite before it merges. Since Oct 11 those checks run on my laptop instead of GitHub Actions, because our free plan&rsquo;s 2,000 monthly minutes were running out.</li>
-</ul>
-<p>One habit came from a mistake next door. A strategy PDF reached a funder four hours behind its Markdown source and still had a grade band we had already changed. A pre-commit hook now blocks a source change committed without its regenerated render.</p>
-</section>
-
-<section>
-<h2 id="what-i-decided-not-to-build" tabindex="-1">What I decided not to build</h2>
-<p>A family portal beside registration, with saved child profiles and parent logins. I shelved it in writing: it would have turned a seasonal sign-up into a year-round store of children&rsquo;s personal information, with its own login and a retention policy someone must enforce. The program uses a stock self-hosted ticketing tool instead.</p>
-</section>
-
-<section>
-<h2 id="numbers" tabindex="-1">Numbers</h2>
-<ul class="tally" role="list"><li><strong class="n">405</strong> published activities and lessons</li><li><strong class="n">41</strong> programs (camps, workshops, clubs, events)</li><li><strong class="n">6</strong> writers</li></ul>
-<p class="muted">Counts as of <time datetime="2026-11-02">Nov 2, 2026</time>.</p>
-</section>
-
-<section>
-<h2 id="live" tabindex="-1">Live</h2>
-<p>Internal, behind Cloudflare Access. No public link.</p>
 </section>
       </main>
     </div>
