@@ -60,7 +60,7 @@ Type 'help' to look around.`,
       description:
         "A smart automated chessboard, built as my SFU ENSC capstone. I built the human-move detection module with a Raspberry Pi camera and OpenCV, comparing board states to identify the moved piece, and drove an electromagnetic trolley in Python to execute the machine's moves.",
       facts: "SFU ENSC capstone · Jan. 2024 – Aug. 2024",
-      link: null,
+      link: "https://youtu.be/FKa2ypu3yss",
       page: null,
       status: "capstone",
     },
