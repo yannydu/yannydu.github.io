@@ -58,10 +58,10 @@ Type 'help' to look around.`,
     {
       name: "ChessMate",
       description:
-        "A smart automated chessboard, built as my SFU ENSC capstone. I built the human-move detection module with a Raspberry Pi camera and OpenCV, comparing board states to identify the moved piece, and drove an electromagnetic trolley in Python to execute the machine's moves.",
+        "A smart automated chessboard, built as my SFU ENSC capstone. I designed the human-move detection with a Raspberry Pi camera and OpenCV, comparing board states to identify the moved piece, and prototyped the electromagnetic trolley's motor control in C. ChatGPT wrote much of the code under my direction; I tested it on the board.",
       facts: "SFU ENSC capstone · Jan. 2024 – Aug. 2024",
       link: "https://youtu.be/FKa2ypu3yss",
-      page: null,
+      page: "projects/chessmate.html",
       status: "capstone",
     },
   ],

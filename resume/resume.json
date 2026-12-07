@@ -79,7 +79,7 @@
       "place": "Burnaby, BC",
       "dates": "Jan. 2024 – Aug. 2024",
       "bullets": [
-        "Built the human-move detection module with a Raspberry Pi camera and OpenCV, comparing board states to identify the moved piece; drove an electromagnetic trolley in Python to execute the machine's moves."
+        "Designed the human-move detection module with a Raspberry Pi camera and OpenCV, comparing board states to identify the moved piece, and prototyped the electromagnetic trolley's motor control in C; directed ChatGPT to write the code and tested both on the hardware."
       ]
     }
   ],

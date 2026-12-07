@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ChessMate - deep dive - Danny Yu</title>
+<meta name="description" content="A chessboard that plays back: a camera reads the human's move and a magnet under the board moves the reply." />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..800&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../styles.css" />
+<link rel="stylesheet" href="../readability.css" />
+<link rel="stylesheet" href="../project.css" />
+<script src="../themes.js"></script>
+<script>try{var s=localStorage.getItem("theme");if(s&&(s==="auto"||themes[s]))applyTheme(s);if(localStorage.getItem("crt"))document.documentElement.classList.add("crt");}catch(e){}document.documentElement.classList.add("js");</script>
+</head>
+<body data-page="chessmate(7)">
+<a class="skip" href="#content">Skip to content</a>
+<header>
+<div class="man-head">
+<span>DANNY-YU(1)</span>
+<span class="man-mid">Portfolio Manual</span>
+<span aria-hidden="true">DANNY-YU(1)</span>
+</div>
+<nav aria-label="Site">
+<a href="../">Resume</a>
+<a href="spark-gallery.html" aria-current="true">Projects</a>
+<a href="../shell.html">shell</a>
+</nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Contents">
+<nav aria-labelledby="pages-label"><p class="side-label" id="pages-label">PAGES</p>
+<ul class="side-list" role="list">
+<li><a href="spark-gallery.html">spark-gallery(7)</a></li>
+<li><a href="campkit.html">campkit(7)</a></li>
+<li><a href="hello-wattson.html">hello-wattson(7)</a></li>
+<li><a href="chessmate.html" aria-current="page">chessmate(7)</a></li>
+</ul></nav>
+<p class="side-meta">status <strong>capstone</strong><br><a href="https://github.com/generalbonapart/ChessMate" target="_blank" rel="noopener noreferrer">github.com/generalbonapart/ChessMate&nbsp;↗<span class="sr-only"> (opens in new tab)</span></a><span id="updated"></span></p>
+</aside>
+<main id="content">
+<div class="page-head"><h1>ChessMate</h1><p class="lede">A chessboard that plays back. A camera reads your move, and a magnet under the board slides the machine&rsquo;s reply into place.</p>
+<p class="built">How it was built: a team capstone for SFU ENSC 440. My parts were reading the board and the first motor prototype. I researched and designed the approach and tested it on the board; ChatGPT wrote much of the code under my direction.</p></div>
+
+<section>
+<h2 id="demo" tabindex="-1">Demo</h2>
+<div class="shots"><figure class="shot"><div class="shot-frame"><div class="video"><iframe src="https://www.youtube-nocookie.com/embed/FKa2ypu3yss" title="ChessMate playing a game" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div><figcaption>ChessMate playing a game (46 s).</figcaption></figure></div>
+</section>
+
+<section>
+<h2 id="what-it-is" tabindex="-1">What it is</h2>
+<p>ChessMate is an automated chessboard. A player moves a piece by hand; a camera above the board works out which move was made, the move is sent to a game on Lichess (an online chess site), and the reply is played on the real board by an electromagnet that rides on an XY trolley under the surface and drags the piece. It was our SFU Engineering Science capstone, built from January to August 2024.</p>
+</section>
+
+<section>
+<h2 id="my-part" tabindex="-1">My part</h2>
+<ul role="list">
+<li>Reading the board: the camera image is straightened into a top-down square, split into 64 squares, and each square is checked for a white piece, a black piece, or nothing. Comparing the board before and after a turn gives the move, written like <code>e2e4</code>.</li>
+<li>The first motor prototype: a C program that turns a square name into a trolley position, drives the two stepper motors, switches the magnet, and handles knight moves. It ran the movement tests below.</li>
+<li>Testing on the hardware: test photos of known board positions, and the movement tests in the videos.</li>
+</ul>
+<p>The finished board ran a teammate&rsquo;s Python version of the motor control and the game app my teammates built, which connects to Lichess.</p>
+</section>
+
+<section>
+<h2 id="dev-log" tabindex="-1">Dev log</h2>
+
+<article class="log" id="log-2024-07-26">
+<h3><time datetime="2024-07-26">Jul 26</time> to <time datetime="2024-07-28">Jul 28, 2024</time>: captures, castling, and lighting</h3>
+<dl><dt>Problem</dt><dd>The move reader only knew one kind of change: a square empties and another fills. A capture leaves the target square full, and castling moves two pieces at once. Room lighting also shifted the colours the camera saw.</dd><dt>Changed</dt><dd>A square that changes colour now counts as the end of a capture. Four changed squares, with the king and a rook leaving their starting squares, now read as castling. The board image gets a contrast correction (CLAHE, which evens out lighting across the image) before pieces are detected.</dd><dt>Result</dt><dd>The move reader in the final app handles captures and castling, and copes with uneven light.</dd></dl>
+</article>
+
+<article class="log" id="log-2024-06-07">
+<h3><time datetime="2024-06-07">Jun 7</time> to <time datetime="2024-06-14">Jun 14, 2024</time>: test photos</h3>
+<dl><dt>Changed</dt><dd>I photographed known positions on the real board and ran the reader against them: a test position, then the same position after one move.</dd><dt>Result</dt><dd>The reader&rsquo;s output could be checked against moves I knew.</dd></dl>
+<div class="shots"><figure class="shot"><div class="shot-frame"><div class="shot-bar" aria-hidden="true">board camera, straightened</div><div class="shot-img square"><a href="img/cm-start.webp"><img src="img/cm-start.webp" width="800" height="800" loading="lazy" decoding="async" alt="Top-down view of a green and white chessboard. Black pieces fill the top two rows, white pieces fill the bottom two rows, except that one white pawn stands two rows further up, in the fourth column from the left."></a></div></div><figcaption>A test position, as the reader sees it.</figcaption></figure><figure class="shot"><div class="shot-frame"><div class="shot-bar" aria-hidden="true">board camera, straightened</div><div class="shot-img square"><a href="img/cm-second.webp"><img src="img/cm-second.webp" width="800" height="800" loading="lazy" decoding="async" alt="The same top-down board after a black move. The black pawn from the sixth column from the left has moved one square forward, leaving a gap in the black pawn row. The advanced white pawn is unchanged."></a></div></div><figcaption>The same position after Black moved a pawn.</figcaption></figure></div>
+</article>
+
+<article class="log" id="log-2024-05-24">
+<h3><time datetime="2024-05-24">May 24</time> to <time datetime="2024-06-29">Jun 29, 2024</time>: the trolley prototype</h3>
+<dl><dt>Problem</dt><dd>The magnet had to drag one piece across the board without knocking others over.</dd><dt>Changed</dt><dd>A C program on the Raspberry Pi turns a square name into motor steps, switches the magnet on under the piece, and moves it. Knight moves got their own path, since a knight can&rsquo;t slide straight.</dd><dt>Result</dt><dd>The tests in the videos below: a knight move, and a piece passed between two others.</dd></dl>
+</article>
+
+<article class="log" id="log-2024-05-20">
+<h3><time datetime="2024-05-20">May 20, 2024</time>: the first board reader</h3>
+<dl><dt>Changed</dt><dd>The first computer-vision module: find each square in the camera image and decide whether it is empty or holds a piece.</dd></dl>
+</article>
+</section>
+
+<section>
+<h2 id="testing" tabindex="-1">Testing</h2>
+<div class="shots"><figure class="shot"><div class="shot-frame"><div class="video r43"><iframe src="https://www.youtube-nocookie.com/embed/OrhAq1YVM60" title="The XY trolley prototype" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div><figcaption>The XY trolley prototype (12 s).</figcaption></figure><figure class="shot"><div class="shot-frame"><div class="video"><iframe src="https://www.youtube-nocookie.com/embed/2SLPuCQcsdc" title="A knight move" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div><figcaption>A knight move (13 s).</figcaption></figure><figure class="shot"><div class="shot-frame"><div class="video"><iframe src="https://www.youtube-nocookie.com/embed/A3DgmcPWqVY" title="Moving a piece between two others, to find the limits of the magnet" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div><figcaption>Moving a piece between two others, to find the limits of the magnet (6 s).</figcaption></figure></div>
+<p><a href="https://youtube.com/playlist?list=PLVBL-0wIGGfo" target="_blank" rel="noopener noreferrer">All four videos on YouTube&nbsp;↗<span class="sr-only"> (opens in new tab)</span></a></p>
+</section>
+
+<section>
+<h2 id="architecture" tabindex="-1">How it works</h2>
+<figure class="flow" style="--flow-cols: minmax(0,1fr)">
+<ol role="list">
+<li style="--r:1;--c:1" data-to="down"><strong>camera</strong><span>above the board</span></li>
+<li style="--r:2;--c:1" data-to="down"><strong>board reader</strong><span>straighten, check 64 squares, compare (mine)</span></li>
+<li style="--r:3;--c:1" data-to="down"><strong>game app</strong><span>sends the move to Lichess, gets the reply</span></li>
+<li style="--r:4;--c:1" data-to="down"><strong>trolley</strong><span>two stepper motors move the magnet</span></li>
+<li style="--r:5;--c:1"><strong>board</strong><span>the reply piece slides into place</span></li>
+</ol>
+<figcaption>Figure 1. The board reader (my part) turns two camera images into a move. The app my teammates built sends it to Lichess, and the trolley plays the reply.</figcaption>
+</figure>
+</section>
+
+<section>
+<h2 id="decisions-i-made" tabindex="-1">Decisions I made</h2>
+<ul role="list">
+<li>Compare two snapshots instead of recognising each piece. The game already knows where every piece started, so the reader only needs to see which squares changed and to which colour.</li>
+<li>Straighten the image with fixed corner points. The camera stays in one place over the board, so the same transform works for every frame.</li>
+<li>Even out lighting before reading colours, so a shadow on the board doesn&rsquo;t read as a black piece.</li>
+</ul>
+</section>
+
+<section>
+<h2 id="code" tabindex="-1">Code</h2>
+<p><a class="url" href="https://github.com/generalbonapart/ChessMate" target="_blank" rel="noopener noreferrer">https://github.com/generalbonapart/ChessMate<span class="sr-only"> (opens in new tab)</span></a></p>
+</section>
+</main>
+</div>
+<script src="../content.js"></script>
+<script src="../reader.js"></script>
+</body>
+</html>
