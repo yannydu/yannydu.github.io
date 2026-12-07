@@ -114,7 +114,7 @@
 <h2 id="decisions-i-made" tabindex="-1">Decisions I made</h2>
 <ul role="list">
 <li>Compare two snapshots instead of recognising each piece. The game already knows where every piece started, so the reader only needs to see which squares changed and to which colour.</li>
-<li>Straighten the image with fixed corner points. The camera stays in one place over the board, so the same transform works for every frame.</li>
+<li>Straighten the image with fixed corner points. The camera arm retracts between games; once it is set up above the board it doesn&rsquo;t move during play, so the same transform works for every frame.</li>
 <li>Even out lighting before reading colours, so a shadow on the board doesn&rsquo;t read as a black piece.</li>
 </ul>
 </section>
