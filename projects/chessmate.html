@@ -26,7 +26,7 @@
 </div>
 <nav aria-label="Site">
 <a href="../">Resume</a>
-<a href="spark-gallery.html" aria-current="true">Projects</a>
+<a href="../#projects" aria-current="true">Projects</a>
 <a href="../shell.html">shell</a>
 </nav>
 </header>
@@ -43,7 +43,7 @@
 </aside>
 <main id="content">
 <div class="page-head"><h1>ChessMate</h1><p class="lede">A chessboard that plays back. A camera reads your move, and a magnet under the board slides the machine&rsquo;s reply into place.</p>
-<p class="built">How it was built: a team capstone for SFU Engineering Science (ENSC 440). My parts were reading the board and the first motor prototype. I researched and designed the approach and tested it on the board; ChatGPT wrote much of the code under my direction.</p></div>
+<p class="built">How it was built: a team capstone for SFU Engineering Science (ENSC 440). My parts were reading the board and the first motor prototype. I researched and designed the approach and tested it on the board; ChatGPT wrote much of the code under my direction.</p><p class="live-line" id="code">Code: <a href="https://github.com/generalbonapart/ChessMate" target="_blank" rel="noopener noreferrer">github.com/generalbonapart/ChessMate&nbsp;↗<span class="sr-only"> (opens in new tab)</span></a></p></div>
 
 <section>
 <h2 id="demo" tabindex="-1">Demo</h2>
@@ -63,6 +63,35 @@
 <li>Testing on the hardware: test photos of known board positions, and the movement tests in the videos.</li>
 </ul>
 <p>The finished board ran a teammate&rsquo;s Python version of the motor control and the game app my teammates built, which connects to Lichess.</p>
+</section>
+
+<section>
+<h2 id="architecture" tabindex="-1">How it works</h2>
+<figure class="flow" style="--flow-cols: minmax(0,1fr)">
+<ol role="list">
+<li style="--r:1;--c:1" data-to="down"><strong>camera</strong><span>above the board</span></li>
+<li style="--r:2;--c:1" data-to="down"><strong>board reader</strong><span>straightens the photo, checks all 64 squares, compares with the last photo (my part)</span></li>
+<li style="--r:3;--c:1" data-to="down"><strong>game app</strong><span>sends the move to Lichess, gets the reply</span></li>
+<li style="--r:4;--c:1" data-to="down"><strong>magnet trolley</strong><span>two motors slide a magnet under the board</span></li>
+<li style="--r:5;--c:1"><strong>board</strong><span>the reply piece slides into place</span></li>
+</ol>
+<figcaption>Figure 1. The board reader (my part) turns two camera images into a move. The app my teammates built sends it to Lichess, and the trolley plays the reply.</figcaption>
+</figure>
+</section>
+
+<section>
+<h2 id="decisions-i-made" tabindex="-1">Decisions I made</h2>
+<ul role="list">
+<li>Compare two snapshots instead of recognising each piece. The game already knows where every piece started, so the reader only needs to see which squares changed and to which colour.</li>
+<li>Straighten the image with fixed corner points. The camera arm retracts between games; once it is set up above the board it doesn&rsquo;t move during play, so the same straightening works for every photo.</li>
+<li>Even out lighting before reading colours, so a shadow on the board doesn&rsquo;t read as a black piece.</li>
+</ul>
+</section>
+
+<section>
+<h2 id="testing" tabindex="-1">Testing</h2>
+<div class="shots"><figure class="shot"><div class="shot-frame"><div class="video r43"><iframe src="https://www.youtube-nocookie.com/embed/OrhAq1YVM60" title="The XY trolley prototype" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div><figcaption>The XY trolley prototype (12 s).</figcaption></figure><figure class="shot"><div class="shot-frame"><div class="video"><iframe src="https://www.youtube-nocookie.com/embed/2SLPuCQcsdc" title="A knight move" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div><figcaption>A knight move (13 s).</figcaption></figure><figure class="shot"><div class="shot-frame"><div class="video"><iframe src="https://www.youtube-nocookie.com/embed/A3DgmcPWqVY" title="Moving a piece between two others, to find the limits of the magnet" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div><figcaption>Moving a piece between two others, to find the limits of the magnet (6 s).</figcaption></figure></div>
+<p><a href="https://youtube.com/playlist?list=PLVBL-0wIGGfo" target="_blank" rel="noopener noreferrer">All four videos on YouTube&nbsp;↗<span class="sr-only"> (opens in new tab)</span></a></p>
 </section>
 
 <section>
@@ -90,39 +119,17 @@
 </article>
 </section>
 
-<section>
-<h2 id="testing" tabindex="-1">Testing</h2>
-<div class="shots"><figure class="shot"><div class="shot-frame"><div class="video r43"><iframe src="https://www.youtube-nocookie.com/embed/OrhAq1YVM60" title="The XY trolley prototype" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div><figcaption>The XY trolley prototype (12 s).</figcaption></figure><figure class="shot"><div class="shot-frame"><div class="video"><iframe src="https://www.youtube-nocookie.com/embed/2SLPuCQcsdc" title="A knight move" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div><figcaption>A knight move (13 s).</figcaption></figure><figure class="shot"><div class="shot-frame"><div class="video"><iframe src="https://www.youtube-nocookie.com/embed/A3DgmcPWqVY" title="Moving a piece between two others, to find the limits of the magnet" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div><figcaption>Moving a piece between two others, to find the limits of the magnet (6 s).</figcaption></figure></div>
-<p><a href="https://youtube.com/playlist?list=PLVBL-0wIGGfo" target="_blank" rel="noopener noreferrer">All four videos on YouTube&nbsp;↗<span class="sr-only"> (opens in new tab)</span></a></p>
+<section id="see-also">
+<h2>See also</h2>
+<p>
+<a href="spark-gallery.html">spark-gallery(7)</a>,
+<a href="campkit.html">campkit(7)</a>,
+<a href="hello-wattson.html">hello-wattson(7)</a>,
+<a href="https://github.com/yannydu" target="_blank" rel="noopener noreferrer">github.com/yannydu&nbsp;↗<span class="sr-only"> (opens in new tab)</span></a>,
+<a href="../resume/Danny_Yu_Resume.pdf" download>resume.pdf&nbsp;↓</a>
+</p>
 </section>
 
-<section>
-<h2 id="architecture" tabindex="-1">How it works</h2>
-<figure class="flow" style="--flow-cols: minmax(0,1fr)">
-<ol role="list">
-<li style="--r:1;--c:1" data-to="down"><strong>camera</strong><span>above the board</span></li>
-<li style="--r:2;--c:1" data-to="down"><strong>board reader</strong><span>straightens the photo, checks all 64 squares, compares with the last photo (my part)</span></li>
-<li style="--r:3;--c:1" data-to="down"><strong>game app</strong><span>sends the move to Lichess, gets the reply</span></li>
-<li style="--r:4;--c:1" data-to="down"><strong>magnet trolley</strong><span>two motors slide a magnet under the board</span></li>
-<li style="--r:5;--c:1"><strong>board</strong><span>the reply piece slides into place</span></li>
-</ol>
-<figcaption>Figure 1. The board reader (my part) turns two camera images into a move. The app my teammates built sends it to Lichess, and the trolley plays the reply.</figcaption>
-</figure>
-</section>
-
-<section>
-<h2 id="decisions-i-made" tabindex="-1">Decisions I made</h2>
-<ul role="list">
-<li>Compare two snapshots instead of recognising each piece. The game already knows where every piece started, so the reader only needs to see which squares changed and to which colour.</li>
-<li>Straighten the image with fixed corner points. The camera arm retracts between games; once it is set up above the board it doesn&rsquo;t move during play, so the same straightening works for every photo.</li>
-<li>Even out lighting before reading colours, so a shadow on the board doesn&rsquo;t read as a black piece.</li>
-</ul>
-</section>
-
-<section>
-<h2 id="code" tabindex="-1">Code</h2>
-<p><a class="url" href="https://github.com/generalbonapart/ChessMate" target="_blank" rel="noopener noreferrer">https://github.com/generalbonapart/ChessMate<span class="sr-only"> (opens in new tab)</span></a></p>
-</section>
 </main>
 </div>
 <script src="../content.js"></script>

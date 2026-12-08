@@ -3,7 +3,8 @@
 // to update your bio, projects, or links.
 // resume text (name, role, contacts, skills) lives in resume/resume.json.
 // project fields: `asOf` (YYYY-MM-DD) dates the counts in `facts`; `impact`
-// names an impact.json key that reader.js appends as a live figure.
+// names an impact.json key that reader.js appends as a live figure; `title` is
+// the project page's h1, used in its "How … was built" link.
 
 const content = {
   about: `Hey, I'm Danny. I run the content and software behind SFU's Science AL!VE.
@@ -23,6 +24,7 @@ Type 'help' to look around.`,
       asOf: "2026-12-07",
       link: "https://sparkgallery.ca",
       page: "projects/spark-gallery.html",
+      title: "Spark Gallery",
       status: "live",
     },
     {
@@ -33,24 +35,26 @@ Type 'help' to look around.`,
       asOf: "2026-12-07",
       link: null,
       page: "projects/campkit.html",
+      title: "Campkit",
       status: "internal",
     },
     {
       name: "hello-wattson",
       description:
         "School laptops can't install coding tools, and a site that stores student data brings privacy paperwork before a teacher can use it. Teachers unlock lessons with a class code, students write and run code in the browser (Arduino sketches included), and the site stores nothing about classroom students.",
-      facts: "25 programs to date · 3 running now · 2 weekly clubs · hellowattson.ca",
+      facts: "25 programs to date · 3 running now · 2 weekly clubs",
       asOf: "2026-12-07",
       impact: "lessons_served",
       link: "https://hellowattson.ca",
       page: "projects/hello-wattson.html",
+      title: "Hello Wattson",
       status: "live",
     },
     {
       name: "wattsons-playground",
       description:
         "Students needed to run Python, turtle graphics, and web code from a lesson link with nothing to install. This is our own copy of LiveCodes, an open-source coding playground that runs in the browser, with added autosave for activity work, code suggestions for turtle graphics, and error underlining.",
-      facts: "play.hellowattson.ca · linked from Pixel Club",
+      facts: "linked from Pixel Club",
       link: "https://play.hellowattson.ca",
       page: null,
       status: "live",
@@ -62,6 +66,7 @@ Type 'help' to look around.`,
       facts: "SFU ENSC capstone · Jan. 2024 – Aug. 2024",
       link: "https://youtu.be/FKa2ypu3yss",
       page: "projects/chessmate.html",
+      title: "ChessMate",
       status: "capstone",
     },
   ],

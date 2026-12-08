@@ -26,7 +26,7 @@
 </div>
 <nav aria-label="Site">
 <a href="../">Resume</a>
-<a href="spark-gallery.html" aria-current="true">Projects</a>
+<a href="../#projects" aria-current="true">Projects</a>
 <a href="../shell.html">shell</a>
 </nav>
 </header>
@@ -43,21 +43,59 @@
 </aside>
 <main id="content">
 <div class="page-head"><h1>Hello Wattson</h1><p class="lede">Lessons and coding tools for classrooms, opened by a class code in class, with logins for our own clubs.</p>
-<p class="built">How it was built: I frame the problem and make the architecture and privacy decisions; Claude Code writes much of the code.</p></div>
-
-<section>
-<h2 id="milestones" tabindex="-1">Milestones</h2>
-<ul class="milestones" role="list">
-<li><a href="#log-2026-11-10"><time datetime="2026-11-10">Nov 10, 2026</time></a> <span><strong>Problem:</strong> a whole class pressing Verify (compile their Arduino code) at once had to wait. <strong>Fix:</strong> the server now compiles four sketches at once and reuses work it already did. <strong>Result:</strong> on the test site, 30 compiles started in the same second all finished, the slowest plain sketch in under 7 seconds.</span></li>
-<li><a href="#log-2026-11-06"><time datetime="2026-11-06">Nov 6, 2026</time></a> <span><strong>Problem:</strong> students pasted lesson code instead of working through it. <strong>Fix:</strong> lesson code can&rsquo;t be copied, and new lines are highlighted instead of marked with a <code>+</code>. <strong>Result:</strong> students were typing the code.</span></li>
-<li><a href="#log-2026-10-18"><time datetime="2026-10-18">Oct 18, 2026</time></a> <span><strong>Problem:</strong> school laptops can&rsquo;t install the Arduino IDE, the desktop app for coding Arduino boards. <strong>Fix:</strong> its Verify and Upload buttons, rebuilt in the browser: our server compiles the code and the browser sends it to the board over USB. <strong>Result:</strong> Gadget Club&rsquo;s first session used it on Oct 24.</span></li>
-<li><a href="#log-2026-07-10"><time datetime="2026-07-10">Jul 10, 2026</time></a> <span><strong>Problem:</strong> our plan called for auto-graded quizzes, interactive lesson widgets and a public catalogue. <strong>Fix:</strong> a move to a different website framework (Eleventy to Astro 6) without breaking any existing link. <strong>Result:</strong> a teacher outside our program can preview a module and run it on their own schedule.</span></li>
-</ul>
-</section>
+<p class="built">How it was built: I frame the problem and make the architecture and privacy decisions; Claude Code writes much of the code.</p><p class="live-line" id="live">Live: <a href="https://hellowattson.ca" target="_blank" rel="noopener noreferrer">hellowattson.ca&nbsp;↗<span class="sr-only"> (opens in new tab)</span></a></p></div>
 
 <section>
 <h2 id="what-it-is" tabindex="-1">What it is</h2>
 <p>Hello Wattson is where we publish our teaching material: 25 programs to date (3 running now) of Arduino, web development, LEGO SPIKE and Python lessons, plus the coding tools students use beside them. A teacher anywhere can browse the public catalogue, then unlock the lessons with a class code they hand to the class. For classroom students the site stores nothing: no accounts, no names, and no saved work on our side. Our own clubs now use logins, so we control who gets into each club and members can save their work and take it home. Over 2026 it went from a static notes site, to coding tools in the browser, to a picture-book format with our mascots.</p>
+<div class="shots"><figure class="shot"><div class="shot-frame"><div class="shot-bar" aria-hidden="true">hellowattson.ca</div><div class="shot-img"><a href="img/hw-log-10-31.webp"><img src="img/hw-log-10-31.webp" width="1600" height="1000" decoding="async" alt="Hello Wattson home page greeting &ldquo;Hello, I&rsquo;m Wattson&rdquo; above three illustrated doors: Clubs, Camps and Workshops"></a></div></div><figcaption>The home page after the change: one door per format.</figcaption></figure></div>
+</section>
+
+<section>
+<h2 id="numbers" tabindex="-1">Numbers</h2>
+<p class="asof" id="numbers-asof">Counts as of <time datetime="2026-12-07">Dec 7, 2026</time></p>
+<ul class="tally" role="list" aria-labelledby="numbers-asof"><li><strong class="n">25</strong> programs to date</li><li><strong class="n">2</strong> weekly clubs</li></ul>
+<p class="rolling" data-impact="lessons_served" hidden></p>
+</section>
+
+<section>
+<h2 id="constraints" tabindex="-1">Constraints</h2>
+<p>A classroom is thirty devices sharing one school IP address, often on slow wifi, with no time to install anything. Classroom students cannot have accounts. Program pages label themselves upcoming, running, or finished, and those labels have to be right on a morning when nobody has touched the site in weeks.</p>
+<p>The no-accounts rule for classrooms is also what lets the site reach outside our own rooms. BC public schools work under FIPPA, the provincial privacy law, and a tool that stores student personal information brings privacy-impact paperwork before a teacher can use it. A site that stores nothing about students gives a district privacy officer one page to read instead of a review. Accounts would give us saved progress and a class view for teachers. They would also make us the keeper of a directory of children. In a classroom, a shared class code opens the lessons, and the student stays anonymous to us. Our own clubs are where we take on accounts, because there a login controls who gets into each club and lets members take their work home.</p>
+</section>
+
+<section>
+<h2 id="architecture" tabindex="-1">How it works</h2>
+<figure class="flow">
+<ol role="list">
+<li style="--r:1;--c:2" data-to="down"><strong>classroom device</strong><span>a student opens a lesson</span></li>
+<li class="quiet" style="--r:1;--c:3"><strong>playground (play.hellowattson.ca)</strong><span>open to all, on its own Worker; code runs on the student&rsquo;s device</span></li>
+<li class="quiet" style="--r:1;--c:1"><strong>spark-gallery</strong><span>checks club card codes and keeps club members&rsquo; saved work</span></li>
+<li class="quiet" style="--r:2;--c:1" data-to="right"><strong>class codes list</strong><span>which lessons each code opens, and until when (Workers KV)</span></li>
+<li style="--r:2;--c:2" data-to="fork"><strong>gatekeeper</strong><span>checks the class code before any lesson is sent (a Cloudflare Worker)</span></li>
+<li style="--r:3;--c:1"><strong>lesson pages</strong><span>built ahead of time (Astro 6); sent only after the code checks out</span></li>
+<li style="--r:3;--c:3" data-to="down"><strong>compile queue</strong><span>lines up a class&rsquo;s Arduino code; unlocked classes only (a Durable Object)</span></li>
+<li style="--r:4;--c:1" data-to="up"><strong>weekly update</strong><span>Friday 06:00 UTC; updates program status and opens club sessions</span></li>
+<li class="quiet" style="--r:4;--c:3"><strong>compiler</strong><span>turns Arduino code into a file the board runs; internet off; four at once since Nov 12, 2026 (one before)</span></li>
+</ol>
+<figcaption>Figure 1. A classroom device reaches the gatekeeper first, which checks the class code against the codes list. A correct code gets the lesson pages; a wrong one gets the code entry page, and only those failures count toward the rate limit. Arduino compiles pass through the compile queue to a single compiler. The playground and the gallery, where club members sign in and save, run separately. A weekly update, plus a manual deploy when a program starts midweek, keeps program status current.</figcaption>
+</figure>
+<p>A gatekeeper program checks the code before any lesson file is sent, so a locked lesson is never sent and then hidden. Every update goes out through that gatekeeper, because the files published without it would make every lesson public. The rate limit counts only failed code attempts, so one student mistyping cannot lock out classmates who share the school&rsquo;s internet address. The playground runs separately, with no gate and no secrets, and an address under hellowattson.ca is less likely to be blocked by a school&rsquo;s web filter than an outside site. Stack: Astro on Cloudflare Workers, hand-written CSS, no client-side framework.</p>
+</section>
+
+<section>
+<h2 id="whats-next" tabindex="-1">What&rsquo;s next (planned)</h2>
+<p>Club logins are live: Gadget Club and Pixel Club members sign in with their card code to save a session&rsquo;s work to our gallery and load it again at home. Showing members&rsquo; marks to instructors, and storing typed answers, wait for SFU&rsquo;s privacy review. Not built yet, in order: a teacher layer (a &ldquo;For teachers&rdquo; section per module, teacher downloads for the module a code unlocks, and free preview lessons); self-check quizzes that grade in the browser and store nothing; JupyterLite notebooks for Python; and simulator embeds for the hardware modules.</p>
+</section>
+
+<section>
+<h2 id="milestones" tabindex="-1">Milestones</h2>
+<ul class="milestones" role="list">
+<li><a href="#log-2026-11-10"><time datetime="2026-11-10">Nov 10</time> to <time datetime="2026-11-12">Nov 12, 2026</time>: faster Arduino compiles</a> <span><strong>Problem:</strong> a whole class pressing Verify (compile their Arduino code) at once had to wait. <strong>Fix:</strong> the server now compiles four sketches at once and reuses work it already did. <strong>Result:</strong> on the test site, 30 compiles started in the same second all finished, the slowest plain sketch in under 7 seconds.</span></li>
+<li><a href="#log-2026-11-06"><time datetime="2026-11-06">Nov 6</time> to <time datetime="2026-11-10">Nov 10, 2026</time>: lesson code you type, not paste</a> <span><strong>Problem:</strong> students pasted lesson code instead of working through it. <strong>Fix:</strong> lesson code can&rsquo;t be copied, and new lines are highlighted instead of marked with a <code>+</code>. <strong>Result:</strong> students were typing the code.</span></li>
+<li><a href="#log-2026-10-18"><time datetime="2026-10-18">Oct 18</time> to <time datetime="2026-10-24">Oct 24, 2026</time>: Arduino in the browser</a> <span><strong>Problem:</strong> school laptops can&rsquo;t install the Arduino IDE, the desktop app for coding Arduino boards. <strong>Fix:</strong> its Verify and Upload buttons, rebuilt in the browser: our server compiles the code and the browser sends it to the board over USB. <strong>Result:</strong> Gadget Club&rsquo;s first session used it on Oct 24.</span></li>
+<li><a href="#log-2026-07-10"><time datetime="2026-07-10">Jul 10, 2026</time>: Astro 6 and a public catalogue</a> <span><strong>Problem:</strong> our plan called for auto-graded quizzes, interactive lesson widgets and a public catalogue. <strong>Fix:</strong> a move to a different website framework (Eleventy to Astro 6) without breaking any existing link. <strong>Result:</strong> a teacher outside our program can preview a module and run it on their own schedule.</span></li>
+</ul>
 </section>
 
 <section>
@@ -129,47 +167,17 @@
 </article>
 </section>
 
-
-<section>
-<h2 id="whats-next" tabindex="-1">What&rsquo;s next (planned)</h2>
-<p>Club logins are live: Gadget Club and Pixel Club members sign in with their card code to save a session&rsquo;s work to our gallery and load it again at home. Showing members&rsquo; marks to instructors, and storing typed answers, wait for SFU&rsquo;s privacy review. Not built yet, in order: a teacher layer (a &ldquo;For teachers&rdquo; section per module, teacher downloads for the module a code unlocks, and free preview lessons); self-check quizzes that grade in the browser and store nothing; JupyterLite notebooks for Python; and simulator embeds for the hardware modules.</p>
+<section id="see-also">
+<h2>See also</h2>
+<p>
+<a href="spark-gallery.html">spark-gallery(7)</a>,
+<a href="campkit.html">campkit(7)</a>,
+<a href="chessmate.html">chessmate(7)</a>,
+<a href="https://github.com/yannydu" target="_blank" rel="noopener noreferrer">github.com/yannydu&nbsp;↗<span class="sr-only"> (opens in new tab)</span></a>,
+<a href="../resume/Danny_Yu_Resume.pdf" download>resume.pdf&nbsp;↓</a>
+</p>
 </section>
 
-<section>
-<h2 id="constraints" tabindex="-1">Constraints</h2>
-<p>A classroom is thirty devices sharing one school IP address, often on slow wifi, with no time to install anything. Classroom students cannot have accounts. Program pages label themselves upcoming, running, or finished, and those labels have to be right on a morning when nobody has touched the site in weeks.</p>
-<p>The no-accounts rule for classrooms is also what lets the site reach outside our own rooms. BC public schools work under FIPPA, the provincial privacy law, and a tool that stores student personal information brings privacy-impact paperwork before a teacher can use it. A site that stores nothing about students gives a district privacy officer one page to read instead of a review. Accounts would give us saved progress and a class view for teachers. They would also make us the keeper of a directory of children. In a classroom, a shared class code opens the lessons, and the student stays anonymous to us. Our own clubs are where we take on accounts, because there a login controls who gets into each club and lets members take their work home.</p>
-</section>
-
-<section>
-<h2 id="architecture" tabindex="-1">How it works</h2>
-<figure class="flow">
-<ol role="list">
-<li style="--r:1;--c:2" data-to="down"><strong>classroom device</strong><span>a student opens a lesson</span></li>
-<li class="quiet" style="--r:1;--c:3"><strong>playground (play.hellowattson.ca)</strong><span>open to all, on its own Worker; code runs on the student&rsquo;s device</span></li>
-<li class="quiet" style="--r:1;--c:1"><strong>spark-gallery</strong><span>checks club card codes and keeps club members&rsquo; saved work</span></li>
-<li class="quiet" style="--r:2;--c:1" data-to="right"><strong>class codes list</strong><span>which lessons each code opens, and until when (Workers KV)</span></li>
-<li style="--r:2;--c:2" data-to="fork"><strong>gatekeeper</strong><span>checks the class code before any lesson is sent (a Cloudflare Worker)</span></li>
-<li style="--r:3;--c:1"><strong>lesson pages</strong><span>built ahead of time (Astro 6); sent only after the code checks out</span></li>
-<li style="--r:3;--c:3" data-to="down"><strong>compile queue</strong><span>lines up a class&rsquo;s Arduino code; unlocked classes only (a Durable Object)</span></li>
-<li style="--r:4;--c:1" data-to="up"><strong>weekly update</strong><span>Friday 06:00 UTC; updates program status and opens club sessions</span></li>
-<li class="quiet" style="--r:4;--c:3"><strong>compiler</strong><span>turns Arduino code into a file the board runs; internet off; four at once since Nov 12, 2026 (one before)</span></li>
-</ol>
-<figcaption>Figure 1. A classroom device reaches the gatekeeper first, which checks the class code against the codes list. A correct code gets the lesson pages; a wrong one gets the code entry page, and only those failures count toward the rate limit. Arduino compiles pass through the compile queue to a single compiler. The playground and the gallery, where club members sign in and save, run separately. A weekly update, plus a manual deploy when a program starts midweek, keeps program status current.</figcaption>
-</figure>
-<p>A gatekeeper program checks the code before any lesson file is sent, so a locked lesson is never sent and then hidden. Every update goes out through that gatekeeper, because the files published without it would make every lesson public. The rate limit counts only failed code attempts, so one student mistyping cannot lock out classmates who share the school&rsquo;s internet address. The playground runs separately, with no gate and no secrets, and an address under hellowattson.ca is less likely to be blocked by a school&rsquo;s web filter than an outside site. Stack: Astro on Cloudflare Workers, hand-written CSS, no client-side framework.</p>
-</section>
-
-<section>
-<h2 id="numbers" tabindex="-1">Numbers</h2>
-<ul class="tally" role="list"><li><strong class="n">25</strong> programs to date</li><li><strong class="n">2</strong> weekly clubs</li><li data-impact="lessons_served" hidden></li></ul>
-<p class="muted">Counts as of <time datetime="2026-12-07">Dec 7, 2026</time>.</p>
-</section>
-
-<section>
-<h2 id="live" tabindex="-1">Live</h2>
-<p><a class="url" href="https://hellowattson.ca" target="_blank" rel="noopener noreferrer">https://hellowattson.ca</a></p>
-</section>
 </main>
 </div>
 <script src="../content.js"></script>
