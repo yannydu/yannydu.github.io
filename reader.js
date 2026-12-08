@@ -899,9 +899,14 @@
         pin = -1;
       }
       const limit = headerH() + lineH();
+      // Over the last screenful of scroll, slide the marking line down to the
+      // viewport bottom so short closing sections each get marked in turn
+      // instead of the mark jumping straight to the last one.
+      const span = innerHeight - limit;
+      const line = limit + Math.max(0, window.scrollY - (root.scrollHeight - innerHeight - span));
       let idx = 0;
       targets.forEach((t, i) => {
-        if (t.getBoundingClientRect().top <= limit) idx = i;
+        if (t.getBoundingClientRect().top <= line) idx = i;
       });
       if (innerHeight + window.scrollY >= root.scrollHeight - 2) idx = targets.length - 1;
       mark(idx);
