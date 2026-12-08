@@ -182,17 +182,25 @@
     const desc = el("p", "", p.description);
     if (p.link) desc.append(" ", link(p.link, p.link.replace(/^https?:\/\//, ""), true));
     head.append(h3, desc);
+    if (p.page && p.title) head.append(el("p", "more", link(new URL(p.page, ROOT).href, "How " + p.title + " was built")));
     const art = el("article", "entry", status, head);
     if (p.facts) {
       const ul = statList(p.facts);
-      if (p.impact) {
-        const li = el("li");
-        li.dataset.impact = p.impact;
-        li.hidden = true;
-        ul.append(li);
+      const facts = el("div", "sidenote facts");
+      if (p.asOf) {
+        const id = "asof-" + p.name;
+        const label = el("p", "asof", "Counts as of ", timeEl(p.asOf));
+        label.id = id;
+        ul.setAttribute("aria-labelledby", id);
+        facts.append(label);
       }
-      const facts = el("div", "sidenote facts", ul);
-      if (p.asOf) facts.append(el("span", "", "as of ", timeEl(p.asOf)));
+      facts.append(ul);
+      if (p.impact) {
+        const rolling = el("p", "rolling");
+        rolling.dataset.impact = p.impact;
+        rolling.hidden = true;
+        facts.append(rolling);
+      }
       art.append(facts);
     }
     return art;
@@ -263,16 +271,20 @@
   // The newest <time> in the page's own content, so the date moves when a
   // dated entry or count is added and is never typed by hand.
   function stampUpdated() {
-    const up = document.getElementById("updated");
-    if (!up) return;
     let newest = "";
     document.querySelectorAll("main time[datetime]").forEach((t) => {
       const d = t.getAttribute("datetime");
       if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d > newest) newest = d;
     });
     if (!newest) return;
-    if (isHome) up.replaceChildren("page updated", el("br"), newest);
-    else up.replaceChildren(el("br"), "page updated " + newest);
+    if (isHome) {
+      const loc = document.querySelector("#name .muted");
+      if (loc) loc.append(" · updated ", timeEl(newest));
+      return;
+    }
+    const up = document.getElementById("updated");
+    if (!up) return;
+    up.replaceChildren(el("br"), "page updated ", timeEl(newest));
     up.hidden = false;
   }
 
@@ -296,8 +308,9 @@
           if (!IMPACT_LABELS[key] || typeof d[key] !== "number") return;
           li.replaceChildren(
             el("strong", li.closest(".tally") ? "n" : "", "~" + d[key].toLocaleString("en-CA")),
-            " " + IMPACT_LABELS[key] + " since ",
-            timeEl(d.since)
+            " " + IMPACT_LABELS[key] + (d.updated ? ", " : " since "),
+            timeEl(d.since),
+            ...(d.updated ? [" to ", timeEl(d.updated)] : [])
           );
           li.hidden = false;
         });
@@ -314,10 +327,10 @@
   function buildSections(r, recent) {
     const out = [];
     out.push(section("synopsis", "Synopsis", el("p", "", markup(r.summary))));
-    if (recent.length) out.push(section("recent", "Recent changes", ...recent.map(recentEntry)));
     out.push(section("experience", "Experience", ...r.experience.map(resumeEntry)));
     const projs = typeof content !== "undefined" && content.projects ? content.projects : [];
     if (projs.length) out.push(section("projects", "Projects", ...projs.map(projectEntry)));
+    if (recent.length) out.push(section("recent", "Recent changes", ...recent.map(recentEntry)));
     const dl = el("dl");
     r.skills.forEach((s) => {
       dl.append(el("dt", "", s.label), el("dd", "", s.items));
@@ -595,7 +608,7 @@
   const sidebar = document.getElementById("sidebar");
   let secBtn = null;
   if (sidebar) {
-    secBtn = el("button", "sb-key sb-sections", "sections");
+    secBtn = el("button", "sb-key sb-sections", "menu");
     secBtn.type = "button";
     secBtn.setAttribute("aria-expanded", "false");
     secBtn.setAttribute("aria-controls", "sidebar");
@@ -652,19 +665,44 @@
       delete secBtn.dataset.opened;
       sync();
     });
+    // On phones the open sidebar is a fixed sheet (styles.css), so opening
+    // or closing it never moves the page.
+    // tabindex -1: a tap on plain text inside the sheet focuses the sheet
+    // itself, so the focusout check below doesn't read it as leaving.
+    sidebar.tabIndex = -1;
+    const closeMenu = (focusBtn) => {
+      sidebar.hidden = true;
+      delete secBtn.dataset.opened;
+      secBtn.setAttribute("aria-expanded", "false");
+      if (focusBtn) secBtn.focus({ preventScroll: true });
+    };
     secBtn.addEventListener("click", () => {
+      if (mq.matches && !sidebar.hidden) return closeMenu(true);
       sidebar.hidden = !sidebar.hidden;
-      if (!sidebar.hidden) secBtn.dataset.opened = "1";
-      else delete secBtn.dataset.opened;
+      if (!sidebar.hidden) {
+        secBtn.dataset.opened = "1";
+        const first = sidebar.querySelector("a");
+        if (mq.matches && first) first.focus({ preventScroll: true });
+      } else delete secBtn.dataset.opened;
       secBtn.setAttribute("aria-expanded", String(!sidebar.hidden));
     });
     sidebar.addEventListener("click", (e) => {
-      if (mq.matches && e.target.closest("nav a")) {
-        sidebar.hidden = true;
-        delete secBtn.dataset.opened;
-        secBtn.setAttribute("aria-expanded", "false");
-      }
+      if (mq.matches && e.target.closest("a")) closeMenu(false);
     });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && mq.matches && !sidebar.hidden && !document.querySelector("dialog[open]"))
+        closeMenu(true);
+    });
+    // focus leaving both the sheet and the button closes it
+    const onFocusOut = (e) => {
+      if (!mq.matches || sidebar.hidden) return;
+      const to = e.relatedTarget;
+      if (to && (sidebar.contains(to) || to === secBtn)) return;
+      if (!to && !document.hasFocus()) return;
+      closeMenu(false);
+    };
+    sidebar.addEventListener("focusout", onFocusOut);
+    secBtn.addEventListener("focusout", onFocusOut);
   }
 
   // ---------- command / search line ----------
@@ -890,4 +928,23 @@
     stampUpdated();
     fillImpact();
   });
+  // Home: remember the scroll position so back/reload returns to it.
+  if (isHome) {
+    const KEY = "home-scroll";
+    addEventListener("pagehide", () => {
+      try {
+        sessionStorage.setItem(KEY, String(window.scrollY));
+      } catch (_) {}
+    });
+    const restore = () => {
+      const nav = performance.getEntriesByType("navigation")[0];
+      if (location.hash || !nav || (nav.type !== "back_forward" && nav.type !== "reload")) return;
+      let y = 0;
+      try {
+        y = Number(sessionStorage.getItem(KEY)) || 0;
+      } catch (_) {}
+      if (y > 0) window.scrollTo({ top: y, behavior: "auto" });
+    };
+    ready.then(restore, restore);
+  }
 })();

@@ -43,9 +43,9 @@
       "place": "Burnaby, BC",
       "dates": "Jun. 2021 – Present",
       "bullets": [
-        "Built *hello-wattson* as a notes site for instructors to teach from and students to keep working after events; it now serves 22 programs with built-in code editors, so students never leave the site.",
-        "Prototyped *campkit* as a Typst template to replace the unwieldy Word docs our curriculum lived in; now the single source of truth for supplies and the central place for all our events. As of Nov. 2026: 405 activities and lessons, 41 programs, six writers.",
-        "Grew *spark-gallery* from a showcase for campers' web-dev projects into a shared archive for tech, science, and engineering camps. As of Nov. 2026: 47 camps, 471 campers, and 497 projects published.",
+        "Started *hello-wattson* as a notes site for instructors to teach from and for students to keep working after events. It has hosted 25 programs to date, with code editors built in so students never leave the site.",
+        "Prototyped *campkit* as a Typst (typesetting language) template to replace the Word documents our curriculum lived in. It is now the one place for supply lists and for planning all our events. As of Dec. 2026: 457 activities and lessons, 35 programs published or run, six writers.",
+        "Grew *spark-gallery* from a showcase for campers' web-dev projects into a shared archive for tech, science, and engineering camps, now at 47 camps, 471 campers, and 497 projects published.",
         "Trained and managed a team of 5 tech instructors across 26 coding and technology camps for grades 2-12 in summer 2026; authored SPARK, the program's activity-design framework."
       ]
     },
@@ -79,7 +79,7 @@
       "place": "Burnaby, BC",
       "dates": "Jan. 2024 – Aug. 2024",
       "bullets": [
-        "Built the human-move detection module with a Raspberry Pi camera and OpenCV, comparing board states to identify the moved piece; drove an electromagnetic trolley in Python to execute the machine's moves."
+        "Designed the human-move detection module with a Raspberry Pi camera and OpenCV, comparing board states to identify the moved piece, and prototyped the electromagnetic trolley's motor control in C; directed ChatGPT to write the code and tested both on the hardware."
       ]
     }
   ],

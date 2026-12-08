@@ -11,7 +11,7 @@
 
    Sidebar (static HTML in the page; reader.js appends the section links).
    On phones (<=800px) reader.js sets `hidden` on .sidebar under html.js and
-   the `sections` button in the status bar toggles it (aria-expanded).
+   the `menu` button in the status bar toggles it (aria-expanded).
      <aside class="sidebar" id="sidebar" aria-label="Contents">
        resume variant, static:
          <figure class="profile"><img ...><figcaption>$ kitten icat ~/danny.jpg</figcaption></figure>
@@ -35,7 +35,7 @@
      <footer class="statusbar">
        <p class="sb-page">resume(1) <span class="sb-pos">line 24/180 13%</span></p>
        <div class="sb-keys" role="group" aria-label="Pager keys">
-         <button type="button" class="sb-key sb-sections" aria-expanded="false" aria-controls="sidebar">sections</button>
+         <button type="button" class="sb-key sb-sections" aria-expanded="false" aria-controls="sidebar">menu</button>
          <button type="button" class="sb-key sb-search"><kbd>/</kbd> search</button>
          <span class="sb-sep" aria-hidden="true">·</span>
          <button type="button" class="sb-key"><kbd>n</kbd> next</button>
@@ -51,8 +51,9 @@
          <a class="sb-pdf" href="..." download>resume.pdf&nbsp;↓</a>
        </div>
      </footer>
-   Phones show only .sb-sections, .sb-search, .sb-top, .sb-theme and
-   .sb-cmd-btn, as 44px buttons; the kbd hints are hidden there.
+   Phones show only .sb-sections (labelled "menu"), .sb-search, .sb-top,
+   .sb-theme and .sb-pdf (in .sb-cmd-btn's slot), as 44px targets; the kbd
+   hints are hidden there. The open sidebar is a fixed sheet above the bar.
    While the command line is open it replaces .sb-keys:
      <form class="sb-cmdform"><label for="sb-cmd"><span aria-hidden="true">:</span><span class="sr-only">command</span></label>
        <input id="sb-cmd" type="text" autocomplete="off" placeholder="type a command, e.g. neofetch"></form>
@@ -345,6 +346,23 @@ figcaption { margin-top: 4px; font-size: 0.875rem; color: var(--muted); }
   .side-contact li { min-height: 44px; display: flex; align-items: center; }
   .profile { display: none; }
   html.js .sidebar[hidden] { display: none; }
+  /* open menu: a sheet above the status bar, so the page never reflows */
+  html.js .sidebar:not([hidden]) {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: var(--status-h);
+    z-index: 9;
+    max-height: 70vh;
+    max-height: 70dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 8px 16px;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    border-bottom: 0;
+  }
 }
 @media (min-width: 801px) {
   html.js .sidebar[hidden] { display: block !important; }
@@ -594,9 +612,10 @@ figure.flow li[data-to="fork"]::after {
   .sb-page { grid-column: 1 / -1; white-space: normal; }
   .sb-keys, .sb-right { display: contents; }
   .sb-key, .sb-toggle, .sb-pdf { display: none; }
+  .sb-cmd-btn { display: none; }
   /* wrap lets "theme:" and the theme name stack when the column is narrow;
      column-gap is the space flex layout drops between them */
-  .sb-sections, .sb-search, .sb-top, .sb-theme, .sb-cmd-btn {
+  .sb-sections, .sb-search, .sb-top, .sb-theme, .sb-pdf {
     display: flex;
     flex-wrap: wrap;
     align-content: center;
@@ -612,7 +631,7 @@ figure.flow li[data-to="fork"]::after {
   .sb-search { order: 2; }
   .sb-top { order: 3; }
   .sb-theme { order: 4; }
-  .sb-cmd-btn { order: 5; }
+  .sb-pdf { order: 5; text-align: center; }
   .sb-key kbd { display: none; }
   .sb-sep { display: none; }
   .sb-cmdform { grid-column: 1 / -1; order: 6; }

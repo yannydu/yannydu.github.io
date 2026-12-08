@@ -26,6 +26,10 @@ main .shot-frame{overflow:hidden;border:1px solid var(--line);border-radius:6px;
 main .shot-bar{display:flex;align-items:center;min-height:2rem;padding:.25rem .875rem;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.8125rem;line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
 main .shot-img{position:relative;aspect-ratio:16 / 10;background:var(--bg)}
 main .shot-img img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:top}
+main .shot-img.square{aspect-ratio:1}
+main .video{position:relative;aspect-ratio:16/9;background:var(--bg)}
+main .video.r43{aspect-ratio:4/3}
+main .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 main .shot figcaption{margin:.625rem 0 0;max-width:var(--measure);font-family:var(--mono);font-size:.8125rem;line-height:1.5;color:var(--muted);text-wrap:pretty}
 
 /* architecture figure: roomier boxes, arrows centred in the gaps */
@@ -59,14 +63,20 @@ main .log h3{margin:0 0 .5rem}
 main .log h3 time{color:var(--yellow)}
 
 /* how-it-was-built line under the lede */
-main .built{margin:.875rem 0 0;font-size:.9375rem;color:var(--muted);text-wrap:pretty}
+main .built,main .live-line{margin:.875rem 0 0;font-size:.9375rem;color:var(--muted);text-wrap:pretty}
+main .page-head .built + .live-line{margin-top:.375rem}
+
+/* date label above a dated list, and the rolling figure after it */
+main .asof{margin:0 0 .5rem;font-family:var(--mono);font-size:.875rem;line-height:1.5;color:var(--muted)}
+main .rolling{margin:.75rem 0 0;font-size:.9375rem;line-height:1.5}
+main .rolling strong{font-family:var(--mono);font-weight:700;color:var(--yellow)}
 
 /* milestones: a dated link to the dev-log entry above one Problem / Fix / Result line */
 main .milestones{margin:0;padding:0}
 main .milestones li{margin:0 0 1rem;padding:0}
 main .milestones li:last-child{margin-bottom:0}
 main .milestones li::before{content:none}
-main .milestones a{display:block;width:fit-content;font-family:var(--mono);font-size:.875rem}
+main .milestones a{display:block;width:fit-content;min-height:24px;font-family:var(--mono);font-size:.875rem}
 
 /* dev-log steps: Problem / Tried / Changed / Result (/ Still open) */
 main .log{scroll-margin-top:calc(var(--header-h,0px) + 1rem)}

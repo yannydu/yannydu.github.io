@@ -36,9 +36,9 @@ services with real users.
 #section("Work Experience")
 #entry-from(by-id("sfu"), bullets: (
   "Enforce privacy constraints as tested invariants: camper names pseudonymized before data reaches repos or backups, a fail-closed pre-push name guard, EXIF/GPS stripping verified in CI, camper-written code isolated on its own origin.",
-  "Own quality on the program's production web platforms: `node --test` suites (59 and 45 files) on the gallery and lesson site, Vitest suite (58 files) on the curriculum platform, gitleaks full-history scan and typecheck/lint gates in CI on every push.",
-  "Track features and bugs on GitHub Issues across 7 repos (990 issues filed, 72 bugs), drafted and triaged with Claude Code.",
-  "Build and operate those platforms on Cloudflare Workers: a publishing gallery (509 camper projects from 416 campers), a curriculum system (356 activities by six writers), and public lesson sites (hundreds of visits a month), through a full summer of camps with zero worker errors.",
+  "Own quality on the program's production web platforms: `node --test` suites (79 and 115 files) on the gallery and lesson site, Vitest suite (81 files) on the curriculum platform, gitleaks full-history scan and typecheck/lint gates in CI on every push.",
+  "Track features and bugs on GitHub Issues across 7 repos (1,479 issues filed, 184 labelled bug), drafted and triaged with Claude Code.",
+  "Build and operate those platforms on Cloudflare Workers: a publishing gallery (497 published camper projects from 471 campers), a curriculum system (457 activities by six writers), and public lesson sites (hundreds of visits a month), through a full summer of camps with zero worker errors.",
   "Trained and managed a team of 5 tech instructors across 26 coding and technology camps for grades 2-12 in summer 2026.",
 ))
 

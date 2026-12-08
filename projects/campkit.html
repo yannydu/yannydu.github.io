@@ -40,7 +40,7 @@
       </div>
       <nav aria-label="Site">
         <a href="../">Resume</a>
-        <a href="spark-gallery.html" aria-current="true">Projects</a>
+        <a href="../#projects" aria-current="true">Projects</a>
         <a href="../shell.html">shell</a>
       </nav>
     </header>
@@ -52,25 +52,71 @@
             <li><a href="spark-gallery.html">spark-gallery(7)</a></li>
             <li><a href="campkit.html" aria-current="page">campkit(7)</a></li>
             <li><a href="hello-wattson.html">hello-wattson(7)</a></li>
+            <li><a href="chessmate.html">chessmate(7)</a></li>
           </ul>
         </nav>
         <p class="side-meta">status <strong>internal</strong><br />behind Cloudflare Access, no public link<span id="updated"></span></p>
       </aside>
       <main id="content">
-<div class="page-head"><h1>Campkit</h1><p class="lede">The internal platform where our camp curriculum is written, assembled, and costed.</p><p class="built">How it was built: I frame the problem and make the architecture and privacy decisions; Claude Code writes much of the code.</p></div>
-
-<section><h2 id="milestones" tabindex="-1">Milestones</h2><ul class="milestones" role="list">
-<li><a href="#log-2026-11-06"><time datetime="2026-11-06">Nov 6, 2026</time></a> <span><strong>Problem:</strong> no one place to see what is happening when. <strong>Fix:</strong> events group programs; runs hold the dates, room and instructors. <strong>Result:</strong> an events calendar with a campus filter and search, and each run marked Ready or Not ready.</span></li>
-<li><a href="#log-2026-11-03"><time datetime="2026-11-03">Nov 3, 2026</time></a> <span><strong>Problem:</strong> instructors needed to plan lessons in the team&rsquo;s familiar format. <strong>Fix:</strong> lesson delivery plans that fill in the boxes of the team&rsquo;s Word template. <strong>Result:</strong> a lesson reaches Prepped only when its plan is finished.</span></li>
-<li><a href="#log-2026-09-10"><time datetime="2026-09-10">Sep 10, 2026</time></a> <span><strong>Problem:</strong> I wanted better AI integration for my own workflows. <strong>Fix:</strong> an API at /api/v1, signed in with a Cloudflare Access service token. <strong>Result:</strong> a limit of 600 requests a minute per caller, so one runaway script cannot flood it.</span></li>
-<li><a href="#log-2026-08-14"><time datetime="2026-08-14">Aug 14, 2026</time></a> <span><strong>Problem:</strong> dragging a card in meant scrolling the page. <strong>Fix:</strong> the library docked as a shelf under the board. <strong>Result:</strong> five days fit side by side on one screen.</span></li>
-<li><a href="#log-2026-07-06"><time datetime="2026-07-06">Jul 6, 2026</time></a> <span><strong>Problem:</strong> the first builder had only an Add activity button. <strong>Fix:</strong> a drag-and-drop board and an importer from the Typst curriculum. <strong>Result:</strong> 175 activities, 10 camps and 143 supplies imported by Jul 5.</span></li>
-</ul></section>
+<div class="page-head"><h1>Campkit</h1><p class="lede">The internal platform where our camp curriculum is written, assembled, and costed.</p><p class="built">How it was built: I frame the problem and make the architecture and privacy decisions; Claude Code writes much of the code.</p><p class="live-line" id="live">Internal tool: staff sign-in only, no public link</p></div>
 
 <section>
 <h2 id="what-it-is" tabindex="-1">What it is</h2>
-<p>Campkit is where our camp curriculum is written, assembled into camps, and prepared for class. Writers author an activity once and arrange published activities into days; the site produces the reading view, the print packet, and a shopping list costed from the student count. It replaced one large Word document per camp, with draft copies spread across OneDrive and supply names typed by hand: white paper, printer paper, paper. The activity templates follow SPARK, a standard structure I created so quality stays consistent between writers.</p>
+<p>Campkit is where our camp curriculum is written, assembled into camps, and prepared for class. Writers write an activity once, then arrange published activities into days. From that, the site makes the reading view, the print packet, and a shopping list costed from the student count. It replaced one large Word document per camp, with draft copies spread across OneDrive and supply names typed by hand: white paper, printer paper, paper. The activity templates follow SPARK, a standard structure I created so quality stays consistent between writers.</p>
+<div class="shots"><figure class="shot"><div class="shot-frame"><div class="shot-bar" aria-hidden="true">campkit (staff only)</div><div class="shot-img"><a href="img/ck-log-08-14.webp"><img src="img/ck-log-08-14.webp" width="1600" height="1000" decoding="async" alt="Day Board v3 with day columns side by side and the activity library shelf below"></a></div></div><figcaption>Day Board v3 with its library shelf.</figcaption></figure></div>
 </section>
+
+<section>
+<h2 id="numbers" tabindex="-1">Numbers</h2>
+<p class="asof" id="numbers-asof">Counts as of <time datetime="2026-12-07">Dec 7, 2026</time></p>
+<ul class="tally" role="list" aria-labelledby="numbers-asof"><li><strong class="n">457</strong> published activities and lessons</li><li><strong class="n">35</strong> programs published or run (camps, workshops, clubs, events)</li><li><strong class="n">6</strong> writers</li></ul>
+</section>
+
+<section>
+<h2 id="constraints" tabindex="-1">Constraints</h2>
+<p>Designed for about ten writers and twenty instructors (design capacity; six writers use it so far), with no budget and no appetite for another password. Past camps have to stay as they ran, even after their activities are edited for next year.</p>
+</section>
+
+<section>
+<h2 id="architecture" tabindex="-1">How it works</h2>
+<figure class="flow">
+<ol role="list">
+<li style="--r:1;--c:2" data-to="down"><strong>staff browser</strong><span>signs in with a one-time code sent by email (Cloudflare Access)</span></li>
+<li style="--r:2;--c:2" data-to="fork"><strong>campkit app</strong><span>pages built on the server (Hono on Cloudflare Workers)</span></li>
+<li style="--r:3;--c:1" data-to="down"><strong>database</strong><span>activities, camps, supplies (Cloudflare D1)</span></li>
+<li style="--r:3;--c:3"><strong>file storage</strong><span>images and files (Cloudflare R2)</span></li>
+<li style="--r:4;--c:1" data-to="right"><strong>activity draft</strong><span>still being edited</span></li>
+<li style="--r:4;--c:2" data-to="down"><strong>published copy</strong><span>frozen when published</span></li>
+<li class="step" style="--r:5;--c:2"><strong>a camp uses that copy</strong><span>later edits don&rsquo;t change it</span></li>
+</ol>
+<figcaption>Figure 1. Top: staff sign in with a one-time email code and reach the campkit app, which keeps activities in a database and images in file storage. Bottom: publishing an activity freezes a copy, and a camp uses that copy, so editing the draft never changes a camp that already ran.</figcaption>
+</figure>
+<p>Everything that depends on Cloudflare sits in one part of the code, so a later move to university servers means rewriting that part, not the whole app. Other apps can ask campkit whether an email belongs to current staff; the gallery&rsquo;s upload page uses this.</p>
+</section>
+
+<section>
+<h2 id="decisions-i-made" tabindex="-1">Decisions I made</h2>
+<ul role="list">
+<li>Publishing freezes a copy of the activity, and camps point at that copy, so an edit never rewrites a camp that already ran.</li>
+<li>Supplies come from one catalogue that knows each item&rsquo;s other names and counts it in one unit, so &ldquo;rubber band&rdquo; and &ldquo;elastic band&rdquo; can&rsquo;t become two items. Writers pick supplies from the list; they cannot type a new name.</li>
+<li>Staff sign in through Cloudflare Access with a one-time PIN sent to their email, and the app never sees a password. Roles are granted by invite, never on first arrival.</li>
+<li>Every change passes automated checks (type checks, style checks and the test suite) before it merges. Our own pull requests run them in a local script before merge, since the organization used up its 3,000 monthly GitHub Actions minutes in November 2026; pull requests from outside the team, and every deploy, still run them on GitHub Actions.</li>
+</ul>
+<p>One rule came from a mistake on another project: a strategy PDF reached a funder four hours behind its Markdown source, still showing a grade band we had already changed. Now a check blocks any commit that changes a source file without the updated file built from it.</p>
+</section>
+
+<section>
+<h2 id="what-i-decided-not-to-build" tabindex="-1">What I decided not to build</h2>
+<p>A family portal beside registration, with saved child profiles and parent logins. I shelved it in writing: it would have turned a seasonal sign-up into a year-round store of children&rsquo;s personal information, with its own login and a retention policy someone must enforce. The program uses a stock self-hosted ticketing tool instead.</p>
+</section>
+
+<section><h2 id="milestones" tabindex="-1">Milestones</h2><ul class="milestones" role="list">
+<li><a href="#log-2026-11-06"><time datetime="2026-11-06">Nov 6</time> to <time datetime="2026-11-12">Nov 12, 2026</time>: events and runs</a> <span><strong>Problem:</strong> there was no one place to see which program runs when. <strong>Fix:</strong> each run of a program now holds its dates, room and instructors, grouped under events such as a camp week. <strong>Result:</strong> an events calendar with a campus filter and search, and each run marked Ready or Not ready.</span></li>
+<li><a href="#log-2026-11-03"><time datetime="2026-11-03">Nov 3</time> to <time datetime="2026-11-06">Nov 6, 2026</time>: lesson delivery plans</a> <span><strong>Problem:</strong> instructors needed to plan lessons in the team&rsquo;s familiar format. <strong>Fix:</strong> lesson delivery plans that fill in the boxes of the team&rsquo;s Word template. <strong>Result:</strong> a lesson reaches Prepped only when its plan is finished.</span></li>
+<li><a href="#log-2026-09-10"><time datetime="2026-09-10">Sep 10, 2026</time>: an API</a> <span><strong>Problem:</strong> I wanted AI tools and scripts to update curriculum without a person logging in. <strong>Fix:</strong> an API (application programming interface) that scripts sign in to with their own key. <strong>Result:</strong> scripts update programs and activities directly, capped at 600 requests a minute each so one runaway script cannot flood it.</span></li>
+<li><a href="#log-2026-08-14"><time datetime="2026-08-14">Aug 14, 2026</time>: Day Board v3</a> <span><strong>Problem:</strong> dragging a card in meant scrolling the page. <strong>Fix:</strong> the library docked as a shelf under the board. <strong>Result:</strong> five days fit side by side on one screen.</span></li>
+<li><a href="#log-2026-07-06"><time datetime="2026-07-06">Jul 6, 2026</time>: drag and drop, and an importer</a> <span><strong>Problem:</strong> the first builder had only an Add activity button. <strong>Fix:</strong> a drag-and-drop board and an importer from the Typst curriculum. <strong>Result:</strong> 175 activities, 10 camps and 143 supplies imported by Jul 5.</span></li>
+</ul></section>
 
 <section>
 <h2 id="dev-log" tabindex="-1">Dev log</h2>
@@ -89,7 +135,7 @@
 
 <article class="log" id="log-2026-09-25">
 <h3><time datetime="2026-09-25">Sep 25, 2026</time>: weekly manual deploys</h3>
-<dl><dt>Changed</dt><dd>Merges to main stopped deploying; production, code and database migrations together, now updates when someone runs the Deploy workflow, usually on Fridays. A manual run was chosen over a schedule so migrations never apply unwatched.</dd><dt>Result</dt><dd>Each deploy is named by its date and gets a GitHub Release listing the merged pull requests. The footer shows the same name, so a bug report pins an exact deploy.</dd></dl>
+<dl><dt>Changed</dt><dd>Merging a change no longer updates the live site. Someone runs the Deploy workflow instead, usually on Fridays, and it updates the code and the database together. A manual run was chosen over a schedule so database changes never apply with nobody watching.</dd><dt>Result</dt><dd>Each deploy is named by its date and gets a GitHub Release listing the merged pull requests. The footer shows the same name, so a bug report pins an exact deploy.</dd></dl>
 </article>
 
 <article class="log" id="log-2026-09-22">
@@ -128,54 +174,17 @@
 </article>
 </section>
 
-<section>
-<h2 id="constraints" tabindex="-1">Constraints</h2>
-<p>Designed for about ten writers and twenty instructors (design capacity; six writers use it so far), with no budget and no appetite for another password. Past camps have to stay as they ran, even after their activities are edited for next year.</p>
+<section id="see-also">
+<h2>See also</h2>
+<p>
+<a href="spark-gallery.html">spark-gallery(7)</a>,
+<a href="hello-wattson.html">hello-wattson(7)</a>,
+<a href="chessmate.html">chessmate(7)</a>,
+<a href="https://github.com/yannydu" target="_blank" rel="noopener noreferrer">github.com/yannydu&nbsp;↗<span class="sr-only"> (opens in new tab)</span></a>,
+<a href="../resume/Danny_Yu_Resume.pdf" download>resume.pdf&nbsp;↓</a>
+</p>
 </section>
 
-<section>
-<h2 id="architecture" tabindex="-1">Architecture</h2>
-<figure class="flow">
-<ol role="list">
-<li style="--r:1;--c:2" data-to="down"><strong>staff browser</strong><span>Cloudflare Access, one-time PIN by email</span></li>
-<li style="--r:2;--c:2" data-to="fork"><strong>Hono app on Workers</strong><span>server-rendered HTML + HTMX</span></li>
-<li style="--r:3;--c:1" data-to="down"><strong>D1 database</strong><span>Drizzle</span></li>
-<li style="--r:3;--c:3"><strong>R2 storage</strong><span>images, files</span></li>
-<li style="--r:4;--c:1" data-to="right"><strong>activity draft</strong><span>lives in D1</span></li>
-<li style="--r:4;--c:2" data-to="down"><strong>frozen revision</strong><span>made on publish</span></li>
-<li class="step" style="--r:5;--c:2"><strong>a camp pins a revision</strong><span>not a draft</span></li>
-</ol>
-<figcaption>Figure 1. Staff sign in through Cloudflare Access and reach a Hono app on Workers, which reads and writes a D1 database and R2 storage. Publishing turns an activity draft into a frozen revision, and a camp pins that revision rather than the draft.</figcaption>
-</figure>
-<p>Platform-specific calls sit behind a single module, so a later move to university servers rewrites that module, not the app.</p>
-</section>
-
-<section>
-<h2 id="decisions-i-made" tabindex="-1">Decisions I made</h2>
-<ul role="list">
-<li>Publishing freezes a copy of the activity, and camps point at that copy, so an edit never rewrites a camp that already ran.</li>
-<li>Materials come from one catalogue with alias matching and a single unit per item, so &ldquo;rubber band&rdquo; and &ldquo;elastic band&rdquo; cannot drift apart. Free-text supply names are impossible to type.</li>
-<li>Staff sign in through Cloudflare Access with a one-time PIN sent to their email, and the app never sees a password. Roles are granted by invite, never on first arrival.</li>
-<li>Every change passes typecheck, lint and a 62-file Vitest suite before it merges. Since Oct 11 those checks run on my laptop instead of GitHub Actions, because our free plan&rsquo;s 2,000 monthly minutes were running out.</li>
-</ul>
-<p>One habit came from a mistake next door. A strategy PDF reached a funder four hours behind its Markdown source and still had a grade band we had already changed. A pre-commit hook now blocks a source change committed without its regenerated render.</p>
-</section>
-
-<section>
-<h2 id="what-i-decided-not-to-build" tabindex="-1">What I decided not to build</h2>
-<p>A family portal beside registration, with saved child profiles and parent logins. I shelved it in writing: it would have turned a seasonal sign-up into a year-round store of children&rsquo;s personal information, with its own login and a retention policy someone must enforce. The program uses a stock self-hosted ticketing tool instead.</p>
-</section>
-
-<section>
-<h2 id="numbers" tabindex="-1">Numbers</h2>
-<ul class="tally" role="list"><li><strong class="n">405</strong> published activities and lessons</li><li><strong class="n">41</strong> programs (camps, workshops, clubs, events)</li><li><strong class="n">6</strong> writers</li></ul>
-<p class="muted">Counts as of <time datetime="2026-11-02">Nov 2, 2026</time>.</p>
-</section>
-
-<section>
-<h2 id="live" tabindex="-1">Live</h2>
-<p>Internal, behind Cloudflare Access. No public link.</p>
-</section>
       </main>
     </div>
     <script src="../content.js"></script>
