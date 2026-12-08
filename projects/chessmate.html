@@ -43,7 +43,7 @@
 </aside>
 <main id="content">
 <div class="page-head"><h1>ChessMate</h1><p class="lede">A chessboard that plays back. A camera reads your move, and a magnet under the board slides the machine&rsquo;s reply into place.</p>
-<p class="built">How it was built: a team capstone for SFU ENSC 440. My parts were reading the board and the first motor prototype. I researched and designed the approach and tested it on the board; ChatGPT wrote much of the code under my direction.</p></div>
+<p class="built">How it was built: a team capstone for SFU Engineering Science (ENSC 440). My parts were reading the board and the first motor prototype. I researched and designed the approach and tested it on the board; ChatGPT wrote much of the code under my direction.</p></div>
 
 <section>
 <h2 id="demo" tabindex="-1">Demo</h2>
@@ -52,7 +52,7 @@
 
 <section>
 <h2 id="what-it-is" tabindex="-1">What it is</h2>
-<p>ChessMate is an automated chessboard. A player moves a piece by hand; a camera above the board works out which move was made, the move is sent to a game on Lichess (an online chess site), and the reply is played on the real board by an electromagnet that rides on an XY trolley under the surface and drags the piece. It was our SFU Engineering Science capstone, built from January to August 2024.</p>
+<p>ChessMate is an automated chessboard. A player moves a piece by hand, and a camera above the board works out which move was made. The move goes to a game on Lichess (an online chess site), and the reply is played on the real board: an electromagnet on a trolley under the surface slides the piece. It was our SFU Engineering Science capstone, built from January to August 2024.</p>
 </section>
 
 <section>
@@ -101,9 +101,9 @@
 <figure class="flow" style="--flow-cols: minmax(0,1fr)">
 <ol role="list">
 <li style="--r:1;--c:1" data-to="down"><strong>camera</strong><span>above the board</span></li>
-<li style="--r:2;--c:1" data-to="down"><strong>board reader</strong><span>straighten, check 64 squares, compare (mine)</span></li>
+<li style="--r:2;--c:1" data-to="down"><strong>board reader</strong><span>straightens the photo, checks all 64 squares, compares with the last photo (my part)</span></li>
 <li style="--r:3;--c:1" data-to="down"><strong>game app</strong><span>sends the move to Lichess, gets the reply</span></li>
-<li style="--r:4;--c:1" data-to="down"><strong>trolley</strong><span>two stepper motors move the magnet</span></li>
+<li style="--r:4;--c:1" data-to="down"><strong>magnet trolley</strong><span>two motors slide a magnet under the board</span></li>
 <li style="--r:5;--c:1"><strong>board</strong><span>the reply piece slides into place</span></li>
 </ol>
 <figcaption>Figure 1. The board reader (my part) turns two camera images into a move. The app my teammates built sends it to Lichess, and the trolley plays the reply.</figcaption>
@@ -114,7 +114,7 @@
 <h2 id="decisions-i-made" tabindex="-1">Decisions I made</h2>
 <ul role="list">
 <li>Compare two snapshots instead of recognising each piece. The game already knows where every piece started, so the reader only needs to see which squares changed and to which colour.</li>
-<li>Straighten the image with fixed corner points. The camera arm retracts between games; once it is set up above the board it doesn&rsquo;t move during play, so the same transform works for every frame.</li>
+<li>Straighten the image with fixed corner points. The camera arm retracts between games; once it is set up above the board it doesn&rsquo;t move during play, so the same straightening works for every photo.</li>
 <li>Even out lighting before reading colours, so a shadow on the board doesn&rsquo;t read as a black piece.</li>
 </ul>
 </section>
