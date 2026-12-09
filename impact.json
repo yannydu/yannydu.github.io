@@ -1,12 +1,12 @@
 {
-  "apps_in_production": 5,
+  "apps_in_production": 6,
   "error_rate_pct": 0.01,
-  "event_weeks_logged": 13,
+  "event_weeks_logged": 14,
   "gallery_pages_viewed": 1400,
-  "lessons_served": 10000,
-  "requests_served": 400000,
+  "lessons_served": 11000,
+  "requests_served": 430000,
   "since": "2026-06-25",
   "sponsor_pages_viewed": 9,
-  "updated": "2026-12-01",
-  "weeks_logged": 25
+  "updated": "2026-12-07",
+  "weeks_logged": 26
 }
