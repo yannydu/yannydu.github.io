@@ -1,6 +1,6 @@
 {
   "name": "Danny Yu",
-  "role": "Software Developer · Builds internal tools for STEM education",
+  "role": "Technical Lead & Developer · Builds the software systems behind a K-12 STEM program",
   "contacts": [
     {
       "label": "danny_yu_2@sfu.ca",
@@ -15,7 +15,7 @@
       "url": "https://github.com/yannydu"
     }
   ],
-  "summary": "Software developer who builds the internal tools behind SFU's K-12 STEM outreach program end to end, improving them in small steps and building with scale in mind. A notes site, a Typst template, and a web-dev showcase have grown into program-wide tools: the lesson site used in class, curriculum planning, and camper-project publishing. Works mainly in Claude Code with agentic workflows, and keeps refining that workflow as AI development practices change.",
+  "summary": "Technical lead and developer who designs and builds the software systems behind SFU's K-12 STEM outreach program end to end, and trains the team that teaches with them. Improves them in small steps and builds with scale in mind. A notes site, a Typst template, and a web-dev showcase have grown into program-wide tools: the lesson site used in class, curriculum planning, and camper-project publishing. Works mainly in Claude Code with agentic workflows, and keeps refining that workflow as AI development practices change.",
   "skills": [
     {
       "label": "Daily drivers",
